@@ -141,9 +141,10 @@ scr_w = 165.0; scr_h = 100.0; scr_thk = 6.5;  // FNK0078 module (approx, tutoria
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-module rrect(w, h, r) {  // rounded rectangle centered on origin (XY plane)
-    hull() for (sx = [-1, 1], sy = [-1, 1])
-        translate([sx*(w/2 - r), sy*(h/2 - r)]) circle(r = r);
+module rrect(w, h, r) {  // rounded rectangle centered on origin (XY plane);
+    hull() for (sx = [-1, 1], sy = [-1, 1])   // r <= 0 gives sharp square corners
+        translate([sx*(w/2 - max(r, 0)), sy*(h/2 - max(r, 0))])
+            circle(r = max(r, 0.001));
 }
 module rrect3(w, h, r, z0, z1) { translate([0, 0, z0]) linear_extrude(z1 - z0) rrect(w, h, r); }
 module ring3(ow, oh, orr, iw, ih, ir, z0, z1) {  // constant-section ring
