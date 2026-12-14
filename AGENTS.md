@@ -1,0 +1,42 @@
+# AGENTS.md — rpi4-freenove-case
+
+Parametric OpenSCAD reproduction of a Printables case (model 768496) for a Raspberry Pi 4B + Freenove FNK0078 7" DSI touchscreen, with one modification: the front bezel clips to the back plate instead of screwing on.
+
+## Read first
+
+- `docs/SPEC.md` is the single source of truth: source model, measurement plan, the one allowed modification, and the verification workflow. Implement it; never contradict it silently.
+- If reality disagrees with the spec (measured mesh ≠ spec number), **stop and report**. Do not silently bend geometry to fit.
+- If `docs/SPEC.md` is missing or out of date, ask. Do not reconstruct the design from memory.
+
+## Hard rules
+
+1. **Reproduce, don't redesign.** The goal is the source model's geometry, rebuilt parametrically. The **only** functional change is the front-to-back joint: printed clips replace the 4 × M2.5 × 20 fasteners. Everything else, and above all the back-plate Pi cutout, is copied as-is. No "improvements", no re-centering, no resizing.
+2. **One file, no external libraries.** All geometry lives in `src/case.scad`, self-contained, targeting OpenSCAD 2021.01 or newer.
+3. **No magic numbers.** Every dimension derives from a named variable in the shared parameter block, with a comment stating how it was measured. Never inline a number.
+4. **Never invent dimensions.** Every number comes from the source 3MF, the official hardware docs (Pi 4B datasheet RP-008341-DS-1, Figure 1; Freenove tutorial PDF), or the user's calipers. If a dimension can't be measured confidently from the mesh, STOP and ask. Nothing gets printed against a guessed number.
+5. **Respect the source license.** The downloaded 3MF lives in `reference/` (gitignored) and is third-party. The derived `case.scad` stays private unless the Printables license clearly permits remix publication; that is the user's decision, not yours.
+6. **Deferred scope:** no rear pod, no fan, no heat-set inserts. The pod design in `docs/SPEC.md` §8 is out of scope until the user explicitly revives it.
+
+## Workflow
+
+- Get the mesh: download the 3MF from the URL in the spec; `import()` it directly (lib3mf build), or unzip it and parse `3D/3dmodel.model` with a small Python script, or export objects as STLs via PrusaSlicer.
+- Measure first, build second: identify the objects, record envelope, walls, pockets, cutouts, bosses and hole positions as parameters before writing any constructive geometry.
+- Rebuild: modules `front()`, `backPlate()`, `coupon()`; export one part at a time via `-D part=front|backplate|coupon`, e.g. `openscad -o stl/front.stl -D part="front" --render src/case.scad`.
+- Modify only the joint: clips per spec §2 (arm 1.0–1.2 mm, hook 0.8–1.0 mm, chamfered lead-ins, 0.15–0.2 mm clearance, one pry notch, arms printed vertical); remove the old fastener features completely, no stray holes or thin walls.
+
+## Verification before declaring done
+
+- Debug overlay: rebuilt parts shown against the imported source mesh (`%` modifier) in matching section planes; key dimensions within ±0.2 mm, every intentional deviation listed.
+- Pi cutout identical to source; screen pocket and port cutouts match source and hardware layouts; clips deflect < 1 mm, engagement 0.8–1.0 mm.
+- Full-fidelity render (`--render`, not preview F5) for every exported STL, with **no manifold/warning output**.
+- Run the checklist in `docs/SPEC.md` §4 and report each item as pass/fail; list anything you could not verify and why.
+
+## Repo hygiene
+
+- `reference/` (downloaded third-party model), render PNGs and caches are git-ignored. Final STLs are committed only at version tags.
+- Do not edit `docs/SPEC.md` to match geometry you already wrote; spec changes are design decisions — propose them to the user instead.
+- Keep `README.md` (print settings, hardware list, assembly order) in sync with the geometry.
+
+## Definition of done
+
+1. Source mesh measured and parameters recorded. 2. All parts rebuilt and modified per spec. 3. Overlay and checklist pass. 4. STLs and coupon re-exported clean. 5. A short summary of what changed, what was measured, and what was verified.

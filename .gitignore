@@ -1,0 +1,6 @@
+# downloaded third-party source model (Printables 768496) — never commit
+reference/
+# render previews and caches
+*.png
+*.cache
+# scratch measurement scripts live under reference/ (ignored)

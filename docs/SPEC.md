@@ -1,0 +1,157 @@
+# Case spec — Raspberry Pi 4B + Freenove FNK0078 7" touchscreen: parametric reproduction of Printables model 768496 with a clip-on bezel
+
+This document is the full brief to hand to a coding agent (Vibe CLI / VS Code / Code tab) working on your machine, where OpenSCAD is installed. Copy the **Agent prompt** section as the initial task message.
+
+## 0. Architecture decision
+
+**Reproduce, don't redesign.** The case is [wookiearocket's 2-piece case for the Freenove FNK0078 + Pi 4B](https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model) (Printables model 768496, the "Touchscreen Case - Revised" variant), rebuilt as self-contained parametric OpenSCAD with exactly two modifications:
+
+1. **The front bezel clips onto the back plate.** The original joins the two covers with 4 × M2.5 × 20 screws; that joint, its bosses and any insert features are removed and replaced by printed snap clips.
+2. **The back plate's Pi cutout stays exactly as it is** in the revised model. Do not resize, center or "improve" it.
+
+Everything else reproduces the original geometry faithfully. There is **no rear pod and no fan** in this phase; the earlier pod design is preserved in §8 for possible later revival. The author's own description invites this remix ("the design could be remixed for the covers to snap together instead of requiring the M2.5 x 20mm fasteners").
+
+**Implementation is self-contained parametric OpenSCAD** (no YAPP/BOSL/MCAD dependencies), with the original 3MF imported as a reference mesh for overlay verification.
+
+## 1. Hardware facts
+
+**Raspberry Pi 4B** (component side = GPIO/USB/SoC/DSI side)
+- Official mechanical spec: Raspberry Pi 4 Model B datasheet, RP-008341-DS-1, Release 1.1, March 2024 (https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008341-DS-1-raspberry-pi-4-datasheet.pdf). The mechanical dimensions are **Figure 1, a drawing**: render that page as an image to read it. The values below were verified against the official mechanical drawing (RP-008343-DS-1).
+- Board: 85 × 56 mm, corner radius 3 mm; height ≈ 17 mm with connectors.
+- Mounting holes: 4 × Ø2.7 mm (M2.5 clearance), centers 3.5 mm from the nearest edges → 58 × 49 mm hole grid.
+- Component heights: USB-A stacks 16.0 mm, Ethernet 13.5 mm, GPIO header 8.5 mm, DSI/CSI connectors 5.5 mm, SoC 2.4 mm, USB-C 3.2 mm, micro-HDMI 3.0 mm; board 1.4 mm.
+- Port center positions (from the official drawing, measured from the corner mounting hole at 3.5 / 3.5 mm; use them to sanity-check the mesh measurements, not to drive cutouts — cutouts are reproduced from the mesh): USB-C ≈ 11.2 mm, micro-HDMI ≈ 26.0 mm and 39.5 mm, CSI connector ≈ 47.0 mm; Ethernet / USB3 / USB2 centers ≈ 45.75 / 27.0 / 9.0 mm along the opposite edge.
+
+**Freenove FNK0078 — 7" touchscreen for Raspberry Pi** (official store listing and docs)
+- 800 × 480 px, 5-point capacitive touch, **MIPI DSI only** (no HDMI port), driver-free on Raspberry Pi OS.
+- Kit ships with: touchscreen, ribbon cables set, screwdriver, screws + standoffs for the Pi-behind-screen assembly.
+- The screen's 4 back mounting holes sit on the Pi's 58 × 49 mm hole grid (that is what the kit's own assembly relies on).
+- Exact module outline, thickness, ribbon-inlet position and back-hole positions: from the mechanical drawing in Freenove's tutorial PDF (repo: https://github.com/Freenove/Freenove_Touchscreen_Monitor_for_Raspberry_Pi, 32.5 MB `Tutorial_FNK0078_H.pdf` at the root), or ask the user to measure with calipers.
+
+**Reference model (the geometry to reproduce)** — https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model
+- Author: wookiearocket; updated August 30, 2024; 2-piece case (front cover / back plate) designed around the FNK0078, the Pi 4B, and a **Geekworm P165-B 11 mm heatsink** on the Pi.
+- Original assembly hardware: 4 × M2.5 × 15, 4 × M2.5 × 10, 4 × M2.5 × 20 screws + the 4 M2.5 standoffs included with the screen.
+- The "Revised" variant: right side of the frame brought in ~2 mm and the bottom of the Pi cutout raised ~5 mm for better screen centering and an even gap around the Pi.
+- Source mesh (3MF, multiple objects): https://files.printables.com/media/prints/768496/stls/7467504_1a11d992-9e08-427a-80fa-0bea9f566c53_90f35fa9-0a49-4ba6-80ce-b1f9f9dea45b/touchscreen-case-revised_updated.3mf
+- **License**: read it on the Printables page before doing anything beyond a private copy. Unless it explicitly permits remixes/publication, the derived parametric version stays private (the repo and any published remix are the user's call).
+
+## 2. Design decisions
+
+| Topic | Decision |
+|---|---|
+| Reproduction principle | Outer envelope, wall thicknesses, screen pocket, port cutouts and above all the back-plate Pi cutout are reproduced to the original geometry. Measured dimensions become named parameters, annotated with how they were measured. Target: key dimensions within ±0.2 mm of the source mesh |
+| Measurement discipline | Every number comes from the 3MF (parsed mesh) or the official hardware drawings. If a dimension cannot be measured confidently from the mesh (hidden faces, ambiguous features), STOP and ask the user for calipers. Never guess |
+| Front → back joint (the one modification) | The 4 × M2.5 × 20 corner fasteners, their bosses/holes and any insert features are removed. Replaced by **printed clips**: bezel skirt wraps the back-plate edge; 4 cantilever clip arms (edge midpoints) snap into rectangular slots cut in the back-plate edge. Arm thickness 1.0–1.2 mm, hook engagement 0.8–1.0 mm, chamfered lead-in on both parts, 0.15–0.2 mm running clearance, one pry notch at a corner. Clip arms printed vertical (perpendicular to the bed) so layer lines are not stressed in bending. Outer silhouette otherwise unchanged |
+| Back-plate Pi cutout | Kept exactly as the revised model: right frame ~2 mm narrower, cutout bottom ~5 mm higher than the first version. Measure from the mesh; do not alter |
+| Heatsink compatibility | The original is designed around the Geekworm P165-B (11 mm). Reproducing the geometry keeps that compatibility; no changes |
+| Retained hardware | Screen and Pi keep the original model's screw plan (the 4 kit standoffs plus the M2.5 × 15 / M2.5 × 10 screws; confirm each screw's role from the measured geometry). Only the front-to-back joint hardware disappears |
+| Print | Bezels face down, clip arms vertical; back plate in its original print orientation; walls as the original; no supports; PLA or PETG |
+
+## 3. Parametric structure (self-contained OpenSCAD)
+
+- One file, `src/case.scad`, no external libraries; OpenSCAD 2021.01 or newer (it can `import()` 3MF directly via lib3mf).
+- If the local OpenSCAD build lacks 3MF support: a 3MF is a ZIP archive; unzip it and parse `3D/3dmodel.model` (XML mesh) with a small Python script to extract per-object bounding boxes, hole centers and wall thicknesses, or open the 3MF in PrusaSlicer and export the objects as STLs for `import()`.
+- Modules `front()`, `backPlate()`, `coupon()`, plus a `debug=true` mode that shows the rebuilt parts overlaid on the imported source mesh (`%` modifier) in matching section planes, with placeholder solids for the screen and Pi.
+- A single shared parameter block: all measured source-model dimensions, screen/Pi dimensions, clip geometry. Never inline a number.
+- Export per part via `-D part=...`: `front`, `backplate`, `coupon`.
+
+## 4. Agent prompt (copy-paste)
+
+```text
+Reproduce a Printables case in self-contained parametric OpenSCAD (2021.01+,
+no external libraries), then modify exactly one joint. Work in this repo and
+render with the local OpenSCAD binary.
+
+Source model
+- Printables 768496, "Touchscreen Case - Revised" for Freenove FNK0078 +
+  Pi 4B, by wookiearocket:
+  https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model
+- 3MF: https://files.printables.com/media/prints/768496/stls/7467504_1a11d992-9e08-427a-80fa-0bea9f566c53_90f35fa9-0a49-4ba6-80ce-b1f9f9dea45b/touchscreen-case-revised_updated.3mf
+- Download it (with the page for reference). Also read the license on the
+  page; the derived file is for private use unless the license clearly
+  allows remixes. Do not commit the downloaded 3MF to the repo.
+
+Setup
+1. Import the 3MF into OpenSCAD (import(), lib3mf build) or extract the
+   mesh: unzip the 3MF, parse 3D/3dmodel.model with a small Python script
+   (per-object vertices), or open it in PrusaSlicer and export objects as
+   STLs. Identify the objects: front cover, back plate, anything else.
+2. Measure and record as parameters (with a comment saying how you measured):
+   - outer envelope of each part, wall thicknesses, skirt/mating geometry
+   - screen pocket, bezel opening, any ribs/lips on the front
+   - the back plate: Pi cutout outline and position, port cutouts, screen
+     bosses and Pi standoff bosses, the 4 front-to-back fastener features
+     (these will be removed), screw hole sizes and positions
+   - the kit standoff length the design assumes (from the assembly's stack
+     heights; cross-check against the Freenove tutorial PDF if needed)
+   - sanity-check the Pi port cutout positions in the mesh against the
+     official Pi 4B datasheet (RP-008341-DS-1):
+     https://pip-assets.raspberrypi.com/categories/545-raspberry-pi-4-model-b/documents/RP-008341-DS-1-raspberry-pi-4-datasheet.pdf
+     (Figure 1 is a drawing; render that page as an image to read it)
+3. If any dimension cannot be measured confidently from the mesh, STOP and
+   ask me to measure it with calipers. Never guess.
+
+Rebuild
+4. Create src/case.scad: shared parameter block, modules front(), backPlate(),
+   coupon(), exported via -D part=front|backplate|coupon. A debug=true mode
+   overlays the rebuilt parts on the imported source mesh (% modifier) with
+   matching section planes and placeholder solids for screen and Pi.
+5. Modification, the ONLY functional change: the front-to-back joint.
+   Remove the 4 corner fastener bosses/screw features of that joint
+   entirely. Add printed clips instead: bezel skirt wraps the back-plate
+   edge, 4 cantilever arms at edge midpoints snapping into rectangular
+   slots in the back-plate edge; arm 1.0-1.2 mm thick, hook engagement
+   0.8-1.0 mm, chamfered lead-ins on both parts, 0.15-0.2 mm running
+   clearance, one pry notch. Arms printed vertical. Outer silhouette
+   unchanged. Everything else reproduces the source geometry; the
+   back-plate Pi cutout must be IDENTICAL to the source, not improved.
+
+Verify before handing over
+- Overlay sections (debug mode) vs the imported mesh: key dimensions within
+  +/- 0.2 mm; call out every deviation you deliberately introduced.
+- Pi cutout reproduced unchanged; no leftover geometry from the removed
+  fasteners (no stray holes, no thin walls).
+- Screen pocket, port cutouts match the source and the Pi 4 / FNK0078
+  layouts; clips deflect < 1 mm to snap, engagement 0.8-1.0 mm.
+- Every part renders with openscad -o part.stl --render, no manifold
+  warnings; orientations support-free.
+
+Deliver
+- src/case.scad, front.stl, backplate.stl, a fit-test coupon STL (one clip
+  joint: bezel edge segment + matching back-plate edge segment, ~15 min
+  print) and a README with print settings, assembly order and hardware
+  list (kit standoffs + the M2.5x15 / M2.5x10 screws, roles confirmed by
+  measurement; NO M2.5x20 screws anymore).
+```
+
+## 5. Fit-test coupon (print this first)
+
+One small STL: a ~40 mm segment of the bezel edge with one clip arm, plus the matching ~40 mm segment of the back-plate edge with its slot. It must snap in with firm finger pressure, hold solid under normal handling, and release with a tool through the pry notch without white lines. Only then print the full parts.
+
+## 6. Bill of materials (after the remix)
+
+- 4 × M2.5 standoffs included with the FNK0078 screen kit
+- 4 × M2.5 × 15 and 4 × M2.5 × 10 screws (roles per the original assembly; confirm from the measured geometry)
+- Geekworm P165-B heatsink (11 mm), or any heatsink that fits inside the same clearance
+- DSI ribbon cable (included in the FNK0078 kit)
+- **No** M2.5 × 20 screws, no heat-set inserts: the front-to-back joint is printed clips
+
+## 7. Project layout (commit this spec)
+
+```
+rpi4-freenove-case/
+├── AGENTS.md          # standing rules + "read docs/SPEC.md before coding"
+├── docs/
+│   └── SPEC.md        # this document, verbatim
+├── src/
+│   └── case.scad      # single source of truth
+├── reference/        # downloaded source model, gitignored (third-party)
+├── stl/               # final exports, committed at version tags
+└── .gitignore         # reference/, preview PNGs, render caches
+```
+
+With the spec committed, the initial agent message collapses to: "Read `docs/SPEC.md` and implement it; verify per its workflow section."
+
+## 8. Deferred design: rear pod with NF-A4x10 5V fan (out of scope for now)
+
+Preserved for possible later revival as a bolt-on rear module, not part of this build: a flat-back pod holding the Pi on 21 mm printed spacers (top-down sum: NF-A4x10 frame 11 mm + stick-on heatsink ≤ 7 mm + ≥ 3 mm airflow gap), fan mounted inside flush on the inner back wall, centered over the SoC (measured, ±3 mm tolerance), Ø38 intake cutout without a grid, exhaust ≥ 1.2 × inlet area, joined by 4 × M2.5 × 30 SHCS through the spacers and the Pi's holes into the kit standoffs' threads; fan held by the Noctua-included NA-AV3 silicone mounts through Ø3.2 holes on the 32 × 32 pattern; all hardware M2.5, no heat-set inserts. Revive only on explicit request; until then do not add pod geometry to the build.
