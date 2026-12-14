@@ -6,6 +6,10 @@ from the source 3MF ("Touchscreen Case - Revised", Printables model 768496 by
 wookiearocket). The **only** functional change vs. the source: the front bezel
 clips onto the back plate with 4 printed snap clips instead of 4 × M2.5 × 20 screws.
 The back-plate Pi cutout and everything else are reproduced as measured.
+Per request, the sloped edges are squared off: the bezel's outer perimeter
+chamfers are removed (sharp 90° edge at the face), and the back plate's side
+walls are one vertical section from rim to back face — the 45° exterior taper
+and inner draft are gone, so the side walls meet the back plate at a sharp 90°.
 
 The source 3MF stays in `reference/` (gitignored, third-party — check the
 Printables license before publishing any remix; this repo is private by default).
@@ -48,8 +52,10 @@ openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
    (Roles confirmed from the measured boss geometry: bosses Ø8.889 with Ø2.9
    through-holes and Ø5.5 counterbores on a 155 × 92.5 grid.)
 5. Clip the bezel onto the back plate: skirt wraps the back-plate tongue; the 4
-   cantilever arms at the edge midpoints snap into the slots. Pry notch at one
-   corner releases them.
+   cantilever arms at the edge midpoints snap into the slots. Release them by
+   levering the bezel outward with a tool in the pry notch — a blind recess on
+   the INNER face of the skirt wall at one corner (radially inwards, not through
+   to the outer face), open at the top edge.
 
 ## Hardware (BOM)
 

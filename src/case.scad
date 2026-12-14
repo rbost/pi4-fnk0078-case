@@ -38,8 +38,10 @@ f_skirt_z =  5.675;  // source skirt top — mesh z-max
 aper_w = 158.0;     // screen aperture — section loop bbox x[-79.0, 79.0], z=-4.0..-3.4
 aper_h =  90.5;     // aperture bbox y[-45.25, 45.25]; sharp corners
 aper_cham = 1.2;    // 45 deg face lead-in — opening 160.4 x 92.99 at z = f_face_z
-edge_cham = 1.2;     // 45 deg chamfer, outer bottom edge (z -5.675..-4.45)
-top_cham  = 0.6;     // edge break, outer top edge (z 5.3..5.675)
+                    // (screen aperture edge, interior feature — kept)
+edge_cham = 0;      // outer bottom edge: 45 deg chamfer REMOVED (was 1.2) —
+                    // exterior edge is square per request
+top_cham  = 0;       // outer top edge break REMOVED (was 0.6) — square
 
 // ---- Back plate, design z = source local z (rim -5.262, outer face +5.262) -
 b_rim_z   = -5.262;  // open rim — mesh z-min
@@ -47,8 +49,9 @@ b_wall_z  = -3.738;  // wall base — z-slices below this show only the 4 rim ta
 b_taper_z =  0.26;   // wall starts tapering 45 deg (both faces) — z-profile
 b_plate_z =  3.674;  // pocket floor / plate underside — ring closes to solid plate
 b_face_z  =  5.262;  // outer face — mesh z-max; plate 1.588 thick
-plate_top_w = 178.48;  // plate outer at z = b_face_z — loop bbox x[-89.24, 89.24]
-plate_top_h = 110.98;  // loop bbox y[-55.49, 55.49]
+// plate outer: source tapered 45 deg from 181.66 x 114.16 (at b_plate_z) down to
+// 178.48 x 110.98 (at b_face_z); the sloped exterior rim is REMOVED per request —
+// the plate side is vertical at the wall-top size, back face edge is a sharp 90 deg.
 // wall taper: half-width at z is (env_w/2) - (z - b_taper_z), 45 deg, until plate
 
 // ---- Back plate: Pi cutout (reproduced EXACTLY as the revised model) --------
@@ -97,8 +100,10 @@ tongue_r = in_r - clip_clear;      // tongue outer corner R
 tongue_in_w = tongue_w - 2*wall_t;   // 181.73 tongue inner
 tongue_in_h = tongue_h - 2*wall_t;     // 114.73
 tongue_in_r = tongue_r - wall_t;
-// tongue top: where the source 45 deg wall taper reaches the tongue outer size
-tongue_top_z = b_taper_z + (env_w/2 - tongue_w/2);          // = 2.035
+// The wall is one vertical section from the rim to the back face: the source's
+// 45 deg exterior taper (and the inner draft) are removed per request, so the
+// side walls meet the back plate at a sharp 90 deg. The section is the tongue
+// size so the bezel skirt still wraps it with clip_clear.
 
 asm_dz = 9.413;   // assembly: assembly_z = bezel_z + 5.675 = back_z + 15.088
                   // (source butt joint; back_z = bezel_z - asm_dz)
@@ -107,7 +112,7 @@ skirt_top_z = b_plate_z + asm_dz;   // 13.087 — skirt extended to wrap the ton
 
 slot_w    = 10.0;    // clip slot width along the edge
 slot_z0   = -3.238;  // slot bottom (back local z), 0.5 above the wall base
-slot_z1   =  1.535;  // slot top, 0.5 below the tongue top
+slot_z1   =  1.535;  // slot top, inside the vertical wall section
 slot_cham = 0.5;     // 45 deg lead-in on the slot bottom edge (outer face)
 
 arm_w   = 6.0;                    // clip arm width along the edge
@@ -120,7 +125,14 @@ hook_eng   = 0.9;                 // hook engagement (spec 0.8-1.0): hook top fa
                                   // vs slot bottom edge = arm_z0 + hook_eng - slot bottom
 hook_depth = 1.1;                // hook reaches past the tongue inner face
 hook_cham  = 0.45;                // 45 deg lead-in on the hook tip
-pry_w = 6.0; pry_d = 2.0; pry_h = 3.0;  // pry notch, one skirt top corner
+pry_w = 6.0; pry_h = 11.0; pry_d = 1.1; pry_cham_angle = 10;  // pry notch at one
+                           // skirt corner: blind recess on the INNER face of the wall
+                           // (radial depth pry_d, NOT through — leaves 0.5 mm skin to the
+                           // outer face), open at the top edge and extending pry_h deep
+                           // in Z down the wall; end wall chamfered at pry_cham_angle
+                           // degrees FROM VERTICAL (run pry_cham) instead of straight.
+                           // Tool purchase to lever the skirt and release the clip hooks
+pry_cham = pry_d / tan(pry_cham_angle);   // z-run of the chamfer
 
 // ---- Hardware placeholders (debug overlay only) ----------------------------
 pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // Pi 4B, RP-008341-DS-1 (incl. connectors)
@@ -136,14 +148,6 @@ module rrect(w, h, r) {  // rounded rectangle centered on origin (XY plane)
 module rrect3(w, h, r, z0, z1) { translate([0, 0, z0]) linear_extrude(z1 - z0) rrect(w, h, r); }
 module ring3(ow, oh, orr, iw, ih, ir, z0, z1) {  // constant-section ring
     difference() { rrect3(ow, oh, orr, z0, z1); rrect3(iw, ih, ir, z0 - 1, z1 + 1); }
-}
-module ring_taper(o0, i0, o1, i1, z0, z1) {  // tapered ring; o/i = [w, h, r]
-    difference() {
-        hull() { rrect3(o0[0], o0[1], o0[2], z0, z0 + 0.01);
-                 rrect3(o1[0], o1[1], o1[2], z1 - 0.01, z1); }
-        hull() { rrect3(i0[0], i0[1], i0[2], z0 - 1, z0 + 0.01);
-                 rrect3(i1[0], i1[1], i1[2], z1 - 0.01, z1 + 1); }
-    }
 }
 // prism with 45 deg chamfers cb (bottom) and ct (top) shrinking the section
 module prism_cham(w, h, r, z0, z1, cb, ct) {
@@ -183,11 +187,20 @@ module front() {
         }
         // side reliefs freeing the clip arms (top stays attached)
         for (s = [0:3]) edgePlace(s, in_w, in_h) clipArmGaps();
-        // pry notch at one corner of the skirt top edge (centered on the corner arc)
-        translate([env_w/2 - env_r, env_h/2 - env_r, skirt_top_z - pry_h])
+        // pry notch at one corner: blind recess on the INNER face of the skirt
+        // wall (radially inwards, not through), open at the top edge, extending
+        // pry_h deeper in z; steep chamfered end wall (trapezoid in radial-z plane)
+        translate([env_w/2 - env_r, env_h/2 - env_r, 0])
             rotate([0, 0, 45])
-                translate([env_r - pry_d/2, -pry_w/2, 0])
-                    cube([pry_d + 1, pry_w, pry_h + 1]);
+                translate([0, pry_w/2, 0]) rotate([90, 0, 0]) linear_extrude(pry_w)
+                    polygon([  // (radial, z): full depth at top edge, straight for
+                               // pry_h - pry_cham, then chamfer (pry_cham_angle from vertical)
+                               // down to the inner face at the notch bottom
+                        [in_r - 0.5, skirt_top_z + 1],
+                        [in_r + pry_d, skirt_top_z + 1],
+                        [in_r + pry_d, skirt_top_z - pry_h + pry_cham],
+                        [in_r - 0.5, skirt_top_z - pry_h],
+                    ]);
     }
 }
 
@@ -223,28 +236,14 @@ module clipArmGaps() {  // reliefs beside the fin, from arm_z0 to arm_z1 - arm_f
 // ---------------------------------------------------------------------------
 // BACK PLATE (design coords = source local; printed outer-face-down)
 // ---------------------------------------------------------------------------
-plate_out_z0 = [2*(env_w/2 - (b_plate_z - b_taper_z)),   // 181.65 at plate underside
-                2*(env_h/2 - (b_plate_z - b_taper_z)),
-                env_r - (b_plate_z - b_taper_z)];
-plate_in_z0 = [2*(in_w/2 - (b_plate_z - b_taper_z)),
-               2*(in_h/2 - (b_plate_z - b_taper_z)),
-               in_r - (b_plate_z - b_taper_z)];
-plate_out_top = [plate_top_w, plate_top_h, env_r - (b_face_z - b_taper_z)];
-
 module backSolid() {
     union() {
-        // tongue: the wall section wrapped by the bezel skirt (the modification)
+        // side wall: single vertical section, rim to plate underside (the section
+        // wrapped by the bezel skirt) — no exterior slope, 90 deg at the back
         ring3(tongue_w, tongue_h, tongue_r, tongue_in_w, tongue_in_h, tongue_in_r,
-              b_wall_z, tongue_top_z);
-        // wall above the tongue: source 45 deg taper (fits inside the skirt from
-        // tongue_top_z up, since outer half-width <= tongue_w/2 there)
-        ring_taper([tongue_w, tongue_h, tongue_r], [tongue_in_w, tongue_in_h, tongue_in_r],
-                   plate_out_z0, plate_in_z0, tongue_top_z, b_plate_z);
-        // plate (source outer profile, 45 deg all the way to the outer face)
-        hull() {
-            rrect3(plate_out_z0[0], plate_out_z0[1], plate_out_z0[2], b_plate_z, b_plate_z + 0.01);
-            rrect3(plate_out_top[0], plate_out_top[1], plate_out_top[2], b_face_z - 0.01, b_face_z);
-        }
+              b_wall_z, b_plate_z);
+        // back plate: vertical side at the same size, sharp 90 deg edge at the face
+        rrect3(tongue_w, tongue_h, tongue_r, b_plate_z, b_face_z);
 
         // 4 screen-standoff bosses hanging from the plate into the pocket
         for (bx = boss_x, by = boss_y) translate([bx, by, boss_z0]) {
@@ -321,8 +320,8 @@ module coupon() {
         difference() {
             intersection() {
                 ring3(tongue_w, tongue_h, tongue_r, tongue_in_w, tongue_in_h, tongue_in_r,
-                      b_wall_z, tongue_top_z);
-                translate([-coupon_len/2, 0, b_wall_z - 1]) cube([coupon_len, env_h, tongue_top_z - b_wall_z + 2]);
+                      b_wall_z, b_plate_z);
+                translate([-coupon_len/2, 0, b_wall_z - 1]) cube([coupon_len, env_h, b_plate_z - b_wall_z + 2]);
             }
             edgePlace(0, tongue_w, tongue_h) clipSlot();
         }
