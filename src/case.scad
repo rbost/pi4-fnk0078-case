@@ -69,7 +69,12 @@ rib_t   = [46.50, 52.04, -21.77, -1.73];       // at rib top z = b_plate_z
 
 // ---- Back plate: 4 screen-standoff bosses (circle loops, z = 0.5..3.67) ---
 boss_x = [ 76.5, -78.5];   // boss centers x — 155.0 grid
-boss_y = [ 43.24, -49.25]; // boss centers y — 92.49 grid, center (-1.0, -3.0)
+boss_y = [ 43.24, -49.25]; // boss centers y — 92.49 grid, center (-1.0, -3.005)
+// Re-centering (y-axis / long edge): user measured with calipers a 3 mm difference
+// between the screw-hole-to-short-edge distance on the two sides of the printed
+// case, i.e. the feature grid sits 3/2 = 1.5 mm off the case center. Shift every
+// backplate feature tied to the boss grid (bosses, Pi cutout, rib) by recenter_y:
+recenter_y = 1.5;   // +y, from the caliper measurement (3 mm side-to-side / 2)
 boss_d = 8.889;            // boss OD below flare
 boss_z0 = 0.262;           // boss bottom — first z with boss circles
 boss_flare_z = 2.974;      // 45 deg top flare: OD 8.889 -> 10.27 at the plate
@@ -250,7 +255,7 @@ module backSolid() {
         rrect3(tongue_w, tongue_h, tongue_r, b_plate_z, b_face_z);
 
         // 4 screen-standoff bosses hanging from the plate into the pocket
-        for (bx = boss_x, by = boss_y) translate([bx, by, boss_z0]) {
+        for (bx = boss_x, by = boss_y) translate([bx, by + recenter_y, boss_z0]) {
             cylinder(d = boss_d, h = b_plate_z - boss_z0);
             hull() {  // 45 deg top flare into the plate
                 cylinder(d = boss_d, h = 0.01);
@@ -258,8 +263,8 @@ module backSolid() {
                     cylinder(d = boss_d + 2*(b_plate_z - boss_flare_z), h = 0.01);
             }
         }
-        // rib right of the cutout lobe (drafted, as measured)
-        hull() {
+        // rib right of the cutout lobe (drafted, as measured; moves with the cutout)
+        translate([0, recenter_y, 0]) hull() {
             translate([rib_b[0], rib_b[2], rib_z0])
                 cube([rib_b[1]-rib_b[0], rib_b[3]-rib_b[2], 0.01]);
             translate([rib_m[0], rib_m[2], 2.5])
@@ -275,9 +280,9 @@ module backPlate() {
         backSolid();
         // 4 clip slots through the tongue at the edge midpoints
         for (s = [0:3]) edgePlace(s, tongue_w, tongue_h) clipSlot();
-        // Pi cutout — IDENTICAL to the source (through the plate only):
-        // main rounded rect + lobe, both from the z=4.5 section loop
-        translate([(pi_main[0]+pi_main[1])/2, (pi_main[2]+pi_main[3])/2, b_plate_z - 1])
+        // Pi cutout — source outline, moved by recenter_y with the boss grid
+        // (through the plate only): main rounded rect + lobe
+        translate([(pi_main[0]+pi_main[1])/2, (pi_main[2]+pi_main[3])/2 + recenter_y, b_plate_z - 1])
             linear_extrude(b_face_z - b_plate_z + 2) union() {
                 rrect(pi_main[1] - pi_main[0], pi_main[3] - pi_main[2], pi_r);
                 translate([(pi_lobe[0]+pi_lobe[1])/2 - (pi_main[0]+pi_main[1])/2,
@@ -285,7 +290,7 @@ module backPlate() {
                     rrect(pi_lobe[1] - pi_lobe[0], pi_lobe[3] - pi_lobe[2], pi_lobe_r);
             }
         // standoff boss holes: OD 2.898 through, OD 5.498 counterbore from top
-        for (bx = boss_x, by = boss_y) translate([bx, by, -1]) {
+        for (bx = boss_x, by = boss_y) translate([bx, by + recenter_y, -1]) {
             cylinder(d = boss_hole_d, h = b_face_z + 2);
             translate([0, 0, boss_cbore_z])
                 cylinder(d = boss_cbore_d, h = b_face_z - boss_cbore_z + 1);
@@ -355,7 +360,7 @@ if (debug) {
     multmatrix(tf_front) {
         translate([-scr_w/2, -scr_h/2, f_plate_z - scr_thk])
             color("blue", 0.4) cube([scr_w, scr_h, scr_thk]);
-        translate([(pi_main[0]+pi_main[1])/2 - pi_w/2, (pi_main[2]+pi_main[3])/2 - pi_h/2,
+        translate([(pi_main[0]+pi_main[1])/2 - pi_w/2, (pi_main[2]+pi_main[3])/2 + recenter_y - pi_h/2,
                    f_plate_z + scr_thk])
             color("green", 0.4) cube([pi_w, pi_h, pi_thk]);
     }
