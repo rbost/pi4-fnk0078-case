@@ -111,8 +111,11 @@ skirt_top_z = b_plate_z + asm_dz;   // 13.087 — skirt extended to wrap the ton
                   // skirt top lands exactly on the plate underside
 
 slot_w    = 10.0;    // clip slot width along the edge
-slot_z0   = -3.238;  // slot bottom (back local z), 0.5 above the wall base
-slot_z1   =  1.535;  // slot top, inside the vertical wall section
+slot_margin_bot = 1.5;  // wall left below the slot (rim side) — was 0.5, too thin
+                       // to print; the slot moved away from the rim accordingly
+slot_margin_top = 1.1;  // wall left above the slot (plate side)
+slot_z0   = b_wall_z + slot_margin_bot;   // slot bottom (back local z)
+slot_z1   = b_plate_z - slot_margin_top;  // slot top, inside the vertical wall
 slot_cham = 0.5;     // 45 deg lead-in on the slot bottom edge (outer face)
 
 arm_w   = 6.0;                    // clip arm width along the edge
