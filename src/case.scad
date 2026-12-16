@@ -11,10 +11,11 @@
 //   openscad -o stl/front.stl      -D part=\"front\"     --render src/case.scad
 //   openscad -o stl/backplate.stl -D part=\"backplate\" --render src/case.scad
 //   openscad -o stl/coupon.stl     -D part=\"coupon\"    --render src/case.scad
+//   openscad -o stl/pod.stl        -D part=\"pod\"       --render src/case.scad
 // Debug overlay against the source mesh + hardware placeholders:
 //   openscad -o debug.png -D debug=true --imgsize=1400,1000 src/case.scad
 
-part  = "front";    // "front" | "backplate" | "coupon"   (override -D part=...)
+part  = "front";    // "front" | "backplate" | "coupon" | "pod"   (override -D part=...)
 debug = false;     // true: overlay rebuilt parts on the imported source 3MF
 
 $fa = 2; $fs = 0.25;  // curve resolution for print-quality arcs
@@ -144,6 +145,71 @@ pry_cham = pry_d / tan(pry_cham_angle);   // z-run of the chamfer
 // ---- Hardware placeholders (debug overlay only) ----------------------------
 pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // Pi 4B, RP-008341-DS-1 (incl. connectors)
 scr_w = 165.0; scr_h = 100.0; scr_thk = 6.5;  // FNK0078 module (approx, tutorial PDF)
+
+// ---------------------------------------------------------------------------
+// REAR POD (user-requested addition): open box slipped OVER the Pi 4B from
+// behind the back plate — the face toward the back plate is OPEN (removed), the
+// rim rests on the back-plate outer face. Encloses the whole Pi + DSI ribbon.
+// Fixed to the Pi with 4 x M2.5 hex spacers through the Pi's 58 x 49 hole grid
+// (spacers anchored in the pod LID); no inserts, no other mounts.
+// Pi orientation inside the pod: component side toward the back plate/screen,
+// solder side toward the lid; Pi long axis along pod x. Per the official
+// drawing (RP-001185-MD-1): USB-C / micro-HDMI x2 / AV jack are on one LONG
+// edge (pod -y wall), Ethernet / USB3 / USB2 on the adjacent SHORT edge
+// (pod +x wall) — NOT on the opposite long edge.
+// ---------------------------------------------------------------------------
+pod_cx = (pi_main[0] + pi_main[1]) / 2;   // centered on the back-plate Pi cutout
+pod_cy = (pi_main[2] + pi_main[3]) / 2;   // (carries the +1.5 y re-centering)
+pod_w  = 100.0;   // pod outer x — Pi 85 + port overhang + 2 walls; fits the plate
+pod_d  = 68.0;    // pod outer y — Pi 56 + 2 walls
+pod_r  = 3.0;     // outer corner radius
+pod_wall  = 2.0;  // side wall thickness
+pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
+spacer_h = 6.0;   // CHOSEN M2.5 hex spacer height from {6,8,10,12,15,20}: spans the
+                  // gap between the Pi solder side and the pod lid inner face; the
+                  // smallest that clears the solder bumps (~2.5 mm) with margin.
+                  // Screw plan: M2.5 through each pod-lid hole into one spacer end,
+                  // M2.5 through each Pi hole into the other end (no inserts).
+hole_grid_x = 58.0; hole_grid_y = 49.0;   // Pi 4B mounting-hole grid, RP-001185-MD-1
+hole_edge_x = 3.5;   // first hole 3.5 mm from the LEFT board edge (drawing chain
+                     // 3.5 | 29 | 29: holes at 3.5 and 61.5 -> grid asymmetric in x)
+hole_edge_y = 3.5;   // holes 3.5 mm from the bottom/top board edges (49 grid)
+pod_hole_d  = 2.9;                        // M2.5 clearance through the pod lid
+rim_clear = 1.0;                          // gap between pod rim and Pi component side
+pi_comp_z = b_face_z + rim_clear;         // Pi component side (faces the back plate)
+pi_back_z = pi_comp_z + pi_thk;           // Pi solder side (faces the lid)
+pod_lid_in_z = pi_back_z + spacer_h;      // lid inner face = Pi back + spacer
+pod_top_z = pod_lid_in_z + pod_lid_t;    // pod closed face
+// Port cutouts. Positions from the official mechanical drawing RP-001185-MD-1
+// (long edge, from the left board edge): USB-C = 3.5 (edge->hole) + 7.7 = 11.2;
+// HDMI centers = 14.8 and 28.3 from the USB-C center -> 26.0 and 39.5; AV jack =
+// 14.5 right of the rightmost HDMI -> 54.0. Short edge (from the bottom board
+// edge, the corner shared with the long edge): USB2 9.0 / USB3 27.0 /
+// Ethernet 45.75. Pi-center coords along the edge: x_local = v - pi_w/2 (long
+// edge), y_local = v - pi_h/2 (short edge). The Pi board edges in pod frame are
+// pi_x0 / pi_y0 below — port positions are from the BOARD edges, not the case.
+// The ports protrude a little past the board edge, so the cutouts in the pod
+// wall (outside the board edge) clear them.
+// Format: [v_from_board_edge, cutout_width_along_edge]
+pi_x0 = pod_cx - pi_w/2;   // Pi left board edge in pod frame (the Pi board is
+pi_y0 = pod_cy - pi_h/2;   // centered on the cutout; its holes follow the grid)
+port_long = [  // -y wall: USB-C / micro-HDMI x2 / AV jack
+    [11.2,  9.5],   // USB-C (8.4 x 3.2 + clearance)
+    [26.0,  7.5],   // micro-HDMI (~6.4 mm shell + clearance)
+    [39.5,  7.5],   // micro-HDMI
+    [54.0,  9.0],   // 3.5 mm AV jack (Z=6.0 on the drawing)
+];
+port_short = [  // +x wall: USB2 / USB3 / Ethernet (from the -y corner)
+    [9.0,   15.0],  // USB2 stack (USB-A + clearance)
+    [27.0,  15.0],  // USB3 stack (USB-A + clearance)
+    [45.75, 17.5],  // Ethernet RJ45 (16.0 x 13.5 shell + clearance)
+];
+port_z0 = b_face_z;   // cutouts are OPEN AT THE RIM (no bottom bar): the pod
+                      // slides on top of the Pi
+// slot heights from the drawing's Z values: long-edge ports max Z=6.0 (AV jack),
+// short-edge USB stacks Z=16.0 / Ethernet Z=13.5 -> keep those slots tall
+port_h_long  = 6.0 + 2.0;    // max long-edge port height + clearance
+port_h_short = 16.0 + 2.0;   // max short-edge port height + clearance
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -336,6 +402,39 @@ module coupon() {
 }
 
 // ---------------------------------------------------------------------------
+// REAR POD: open box over the Pi (open face toward the back plate, rim on the
+// outer face at z = b_face_z, closed lid at pod_top_z). Encloses the Pi
+// (component side at pi_comp_z) and the DSI ribbon. Port cutouts in the -y and
+// +x walls; spacer holes in the lid. Port cutouts are open at the rim (no bottom
+// bar) so the pod slides on top of the Pi.
+// ---------------------------------------------------------------------------
+module pod() {
+    difference() {
+        translate([pod_cx, pod_cy, 0]) union() {
+            ring3(pod_w, pod_d, pod_r, pod_w - 2*pod_wall, pod_d - 2*pod_wall,
+                  pod_r - pod_wall, b_face_z, pod_top_z - pod_lid_t);   // walls
+            rrect3(pod_w, pod_d, pod_r, pod_top_z - pod_lid_t, pod_top_z);  // lid
+        }
+        // 4 spacer holes through the lid, at the Pi's mounting holes:
+        // pi_x0 + [3.5, 3.5+58], pi_y0 + [3.5, 3.5+49] from the board edges
+        for (hx = [hole_edge_x, hole_edge_x + hole_grid_x],
+             hy = [hole_edge_y, hole_edge_y + hole_grid_y])
+            translate([pi_x0 + hx, pi_y0 + hy, pod_top_z - pod_lid_t - 1])
+                cylinder(d = pod_hole_d, h = pod_lid_t + 2);
+        // port cutouts, -y wall (long edge: USB-C / HDMI / AV), along x
+        for (p = port_long)
+            translate([pi_x0 + p[0] - p[1]/2,
+                       pod_cy - pod_d/2 - 1, port_z0 - 1])
+                cube([p[1], pod_wall + 1, port_h_long + 1]);
+        // port cutouts, +x wall (short edge: USB / Ethernet), along y
+        for (p = port_short)
+            translate([pod_cx + pod_w/2 - pod_wall,
+                       pi_y0 + p[0] - p[1]/2, port_z0 - 1])
+                cube([pod_wall + 1, p[1], port_h_short + 1]);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Debug overlay: rebuilt parts over the source 3MF, assembled, with hardware
 // ---------------------------------------------------------------------------
 // 3MF build-plate (print) transforms, from the <build> items of the source file
@@ -363,10 +462,18 @@ if (debug) {
                    f_plate_z + scr_thk])
             color("green", 0.4) cube([pi_w, pi_h, pi_thk]);
     }
+    // pod + the Pi it encloses (back-plate frame)
+    multmatrix(tf_back) {
+        color("orange", 0.6) pod();
+        translate([pod_cx - pi_w/2, pod_cy - pi_h/2, pi_comp_z])
+            color("green", 0.4) cube([pi_w, pi_h, pi_thk]);
+    }
 } else if (part == "front") {
     translate([0, 0, -f_face_z]) front();          // face down on the bed
 } else if (part == "backplate") {
     translate([0, 0, -b_face_z]) backPlate();      // outer face down on the bed
 } else if (part == "coupon") {
     coupon();
+} else if (part == "pod") {
+    translate([0, 0, -b_face_z]) pod();          // base down on the bed
 }

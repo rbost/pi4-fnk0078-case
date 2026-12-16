@@ -17,10 +17,11 @@ Printables license before publishing any remix; this repo is private by default)
 ## Files
 
 ```
-src/case.scad    single source of truth: parameter block + front(), backPlate(), coupon(), debug mode
+src/case.scad    single source of truth: parameter block + front(), backPlate(), coupon(), pod(), debug mode
 stl/front.stl    bezel, print face-down
 stl/backplate.stl back plate, print outer-face-down
 stl/coupon.stl   fit-test coupon (one clip joint, ~15 min print) — print this first
+stl/pod.stl      rear pod for the Pi, print base-down
 ```
 
 ## Build / export
@@ -29,6 +30,7 @@ stl/coupon.stl   fit-test coupon (one clip joint, ~15 min print) — print this 
 openscad -o stl/front.stl      --render -D 'part="front"'     src/case.scad
 openscad -o stl/backplate.stl --render -D 'part="backplate"' src/case.scad
 openscad -o stl/coupon.stl    --render -D 'part="coupon"'    src/case.scad
+openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
 # overlay against the source mesh:
 openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
 ```
@@ -38,6 +40,7 @@ openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
 - PLA or PETG, 0.2 mm layers, 3 walls / 3 top-bottom layers, 15-25% infill, no supports.
 - **Bezel face-down** (clip arms print vertical, so layer lines are not stressed
   in bending). Back plate outer-face-down (its original print orientation).
+  Pod rim-down, open face on the bed (walls vertical, no supports).
 - Print `stl/coupon.stl` first: it must snap in with firm finger pressure, hold
   solid, and release with a tool through the pry notch without stress whitening.
 
@@ -56,14 +59,46 @@ openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
    levering the bezel outward with a tool in the pry notch — a blind recess on
    the INNER face of the skirt wall at one corner (radially inwards, not through
    to the outer face), open at the top edge.
+6. Fit the rear pod OVER the Pi from behind the back plate: the pod is an open
+   box (face toward the back plate removed), rim resting on the back plate's
+   outer face around the cutout. 4 × M2.5 hex spacers between the pod lid and
+   the Pi's mounting holes (58 × 49 mm grid, centered on the cutout). One M2.5
+   screw through each pod-lid hole into one end of a spacer, one M2.5 screw
+   through each Pi hole into the other end. The DSI ribbon passes from the Pi
+   through the back-plate cutout to the screen (the pod is open at that face).
+   Port cutouts (open at the rim, so the pod slides over the Pi): USB-C,
+   2 × micro-HDMI, AV jack on one long wall; Ethernet + 2 × USB-A on the
+   adjacent short wall, positioned per the official drawing RP-001185-MD-1
+   (long edge 11.2 / 26.0 / 39.5 / 54.0 mm, short edge 9.0 / 27.0 / 45.75 mm
+   from the board edges). Slot heights follow the drawing's Z values: 8 mm on
+   the long edge (max port Z=6.0 + clearance), 18 mm on the short edge
+   (USB stacks Z=16.0 + clearance). The GPIO header stays enclosed.
 
 ## Hardware (BOM)
 
 - 4 × M2.5 standoffs (included with the FNK0078 kit)
 - 4 × M2.5 × 15 and 4 × M2.5 × 10 screws
+- **4 × M2.5 hex spacers, 6 mm** (pod-to-Pi fixing; chosen from the available
+  6/8/10/12/15/20 mm — the smallest that clears the Pi's solder side
+  (~2.5 mm) with margin, keeping the pod low) + 8 × M2.5 × 10 screws for them
 - Geekworm P165-B 11 mm heatsink (or anything within the same clearance)
 - DSI ribbon cable (FNK0078 kit)
 - **No** M2.5 × 20 screws, no heat-set inserts — the front-to-back joint is printed clips
+
+## Rear pod (`pod()` in `case.scad`)
+
+Open box 100 × 68 × 26 mm centered on the back-plate Pi cutout: the face toward
+the back plate is removed, the rim rests on the back plate's outer face, closed 2 mm
+lid outermost; 2 mm walls. Interior holds the whole Pi (85 × 56 × 17 mm, component
+side toward the back plate) standing on the 6 mm spacers between the Pi solder side
+and the lid. 4 × Ø2.9 clearance holes in the lid at the Pi's mounting holes —
+3.5 / 61.5 mm from the left board edge, 3.5 / 52.5 mm from the bottom edge
+(the 58 × 49 grid is asymmetric along the 85 mm axis, per RP-001185-MD-1);
+port cutouts open at the rim (no bottom bar, the pod slides over the Pi) at the Pi
+4B port positions per RP-001185-MD-1: USB-C, 2 × micro-HDMI, AV jack in the long
+(−y) wall at 11.2 / 26.0 / 39.5 / 54.0 mm from the board edge; Ethernet + 2 × USB-A
+stacks in the adjacent short (+x) wall at 45.75 / 27.0 / 9.0 mm from the shared
+corner edge. No GPIO cutout. Print rim-down (open face on the bed), no supports.
 
 ## Clip joint parameters (all in the `case.scad` parameter block)
 
