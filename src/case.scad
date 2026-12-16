@@ -165,6 +165,11 @@ pod_d  = 68.0;    // pod outer y — Pi 56 + 2 walls
 pod_r  = 3.0;     // outer corner radius
 pod_wall  = 2.0;  // side wall thickness
 pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
+// local boss pads on the INNER face of the lid around the 4 screw holes, giving
+// enough material for the counterbore while keeping the pod's back (outer face)
+// flat — screw heads sit flush with it
+pod_boss_d = boss_d;       // same OD as the backplate bosses (8.889)
+pod_boss_h = 1.0;          // pad height into the pod interior
 spacer_h = 6.0;   // CHOSEN M2.5 hex spacer height from {6,8,10,12,15,20}: spans the
                   // gap between the Pi solder side and the pod lid inner face; the
                   // smallest that clears the solder bumps (~2.5 mm) with margin.
@@ -174,7 +179,10 @@ hole_grid_x = 58.0; hole_grid_y = 49.0;   // Pi 4B mounting-hole grid, RP-001185
 hole_edge_x = 3.5;   // first hole 3.5 mm from the LEFT board edge (drawing chain
                      // 3.5 | 29 | 29: holes at 3.5 and 61.5 -> grid asymmetric in x)
 hole_edge_y = 3.5;   // holes 3.5 mm from the bottom/top board edges (49 grid)
-pod_hole_d  = 2.9;                        // M2.5 clearance through the pod lid
+// screw holes in the lid: exactly the backplate's boss holes — Ø2.898 through
+// (boss_hole_d) + Ø5.498 counterbore (boss_cbore_d) from the outer face, recess
+// depth = M2.5 SHCS head height so the heads sit flush with the pod's back
+pod_cbore_depth = 2.5;
 rim_clear = 1.0;                          // gap between pod rim and Pi component side
 pi_comp_z = b_face_z + rim_clear;         // Pi component side (faces the back plate)
 pi_back_z = pi_comp_z + pi_thk;           // Pi solder side (faces the lid)
@@ -413,17 +421,29 @@ module coupon() {
 // ---------------------------------------------------------------------------
 module pod() {
     difference() {
-        translate([pod_cx, pod_cy, 0]) union() {
-            ring3(pod_w, pod_d, pod_r, pod_w - 2*pod_wall, pod_d - 2*pod_wall,
-                  pod_r - pod_wall, b_face_z, pod_top_z - pod_lid_t);   // walls
-            rrect3(pod_w, pod_d, pod_r, pod_top_z - pod_lid_t, pod_top_z);  // lid
+        union() {
+            translate([pod_cx, pod_cy, 0]) union() {
+                ring3(pod_w, pod_d, pod_r, pod_w - 2*pod_wall, pod_d - 2*pod_wall,
+                      pod_r - pod_wall, b_face_z, pod_top_z - pod_lid_t);   // walls
+                rrect3(pod_w, pod_d, pod_r, pod_top_z - pod_lid_t, pod_top_z);  // lid
+            }
+            // boss pads on the INNER face of the lid around the 4 screw holes
+            for (hx = [hole_edge_x, hole_edge_x + hole_grid_x],
+                 hy = [hole_edge_y, hole_edge_y + hole_grid_y])
+                translate([pi_x0 + hx, pi_y0 + hy, pod_top_z - pod_lid_t - pod_boss_h])
+                    cylinder(d = pod_boss_d, h = pod_boss_h);
         }
-        // 4 spacer holes through the lid, at the Pi's mounting holes:
-        // pi_x0 + [3.5, 3.5+58], pi_y0 + [3.5, 3.5+49] from the board edges
+        // 4 screw holes through lid + boss, at the Pi's mounting holes:
+        // pi_x0 + [3.5, 3.5+58], pi_y0 + [3.5, 3.5+49] from the board edges —
+        // same as the backplate boss holes: Ø2.898 through + Ø5.498 counterbore
+        // from the OUTER face (flat pod back, flush screw heads)
         for (hx = [hole_edge_x, hole_edge_x + hole_grid_x],
              hy = [hole_edge_y, hole_edge_y + hole_grid_y])
-            translate([pi_x0 + hx, pi_y0 + hy, pod_top_z - pod_lid_t - 1])
-                cylinder(d = pod_hole_d, h = pod_lid_t + 2);
+            translate([pi_x0 + hx, pi_y0 + hy, pod_top_z - pod_lid_t - pod_boss_h - 1]) {
+                cylinder(d = boss_hole_d, h = pod_lid_t + pod_boss_h + 2);
+                translate([0, 0, pod_lid_t + pod_boss_h + 1 - pod_cbore_depth])
+                    cylinder(d = boss_cbore_d, h = pod_cbore_depth + 1);
+            }
         // port cutouts, -y wall (long edge: USB-C / HDMI / AV), along x
         if (port_fill_webs)
             for (p = port_long)

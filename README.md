@@ -91,9 +91,13 @@ Open box 100 × 68 × 26 mm centered on the back-plate Pi cutout: the face towar
 the back plate is removed, the rim rests on the back plate's outer face, closed 2 mm
 lid outermost; 2 mm walls. Interior holds the whole Pi (85 × 56 × 17 mm, component
 side toward the back plate) standing on the 6 mm spacers between the Pi solder side
-and the lid. 4 × Ø2.9 clearance holes in the lid at the Pi's mounting holes —
-3.5 / 61.5 mm from the left board edge, 3.5 / 52.5 mm from the bottom edge
-(the 58 × 49 grid is asymmetric along the 85 mm axis, per RP-001185-MD-1);
+and the lid. 4 screw holes in the lid at the Pi's mounting holes — 3.5 / 61.5 mm
+from the left board edge, 3.5 / 52.5 mm from the bottom edge (the 58 × 49 grid is
+asymmetric along the 85 mm axis, per RP-001185-MD-1) — exactly like the backplate
+boss holes: Ø2.898 through with a Ø5.498 counterbore, 2.5 mm deep, so the M2.5
+screw heads sit flush with the flat outer face; the lid stays 2 mm thick and each
+hole gets a local Ø8.889 × 1 mm boss pad on the INNER face to seat the counterbore
+(the 6 mm spacer stands between the Pi solder side and the lid inner face);
 port cutouts open at the rim (no bottom bar, the pod slides over the Pi) at the Pi
 4B port positions per RP-001185-MD-1: USB-C, 2 × micro-HDMI, AV jack in the long
 (−y) wall at 11.2 / 26.0 / 39.5 / 54.0 mm from the board edge; Ethernet + 2 × USB-A
