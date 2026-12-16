@@ -210,6 +210,9 @@ port_z0 = b_face_z;   // cutouts are OPEN AT THE RIM (no bottom bar): the pod
 // short-edge USB stacks Z=16.0 / Ethernet Z=13.5 -> keep those slots tall
 port_h_long  = 6.0 + 2.0;    // max long-edge port height + clearance
 port_h_short = 16.0 + 2.0;   // max short-edge port height + clearance
+port_fill_webs = true;   // true: keep the wall webs between port slots (separate
+                         // openings per port); false: no webs — one continuous
+                         // slot spanning all ports on each wall
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -422,15 +425,30 @@ module pod() {
             translate([pi_x0 + hx, pi_y0 + hy, pod_top_z - pod_lid_t - 1])
                 cylinder(d = pod_hole_d, h = pod_lid_t + 2);
         // port cutouts, -y wall (long edge: USB-C / HDMI / AV), along x
-        for (p = port_long)
-            translate([pi_x0 + p[0] - p[1]/2,
+        if (port_fill_webs)
+            for (p = port_long)
+                translate([pi_x0 + p[0] - p[1]/2,
+                           pod_cy - pod_d/2 - 1, port_z0 - 1])
+                    cube([p[1], pod_wall + 2, port_h_long + 1]);
+        else  // one continuous slot spanning all long-edge ports
+            translate([pi_x0 + min([for (p = port_long) p[0] - p[1]/2]),
                        pod_cy - pod_d/2 - 1, port_z0 - 1])
-                cube([p[1], pod_wall + 1, port_h_long + 1]);
+                cube([max([for (p = port_long) p[0] + p[1]/2])
+                      - min([for (p = port_long) p[0] - p[1]/2]),
+                      pod_wall + 2, port_h_long + 1]);
         // port cutouts, +x wall (short edge: USB / Ethernet), along y
-        for (p = port_short)
-            translate([pod_cx + pod_w/2 - pod_wall,
-                       pi_y0 + p[0] - p[1]/2, port_z0 - 1])
-                cube([pod_wall + 1, p[1], port_h_short + 1]);
+        if (port_fill_webs)
+            for (p = port_short)
+                translate([pod_cx + pod_w/2 - pod_wall - 1,
+                           pi_y0 + p[0] - p[1]/2, port_z0 - 1])
+                    cube([pod_wall + 2, p[1], port_h_short + 1]);
+        else  // one continuous slot spanning all short-edge ports
+            translate([pod_cx + pod_w/2 - pod_wall - 1,
+                       pi_y0 + min([for (p = port_short) p[0] - p[1]/2]), port_z0 - 1])
+                cube([pod_wall + 2,
+                      max([for (p = port_short) p[0] + p[1]/2])
+                      - min([for (p = port_short) p[0] - p[1]/2]),
+                      port_h_short + 1]);
     }
 }
 
