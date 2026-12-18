@@ -4,3 +4,7 @@ reference/
 *.png
 *.cache
 # scratch measurement scripts live under reference/ (ignored)
+
+
+# MacOS
+.DS_Store
