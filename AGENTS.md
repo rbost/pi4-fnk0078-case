@@ -40,3 +40,16 @@ Parametric OpenSCAD reproduction of a Printables case (model 768496) for a Raspb
 ## Definition of done
 
 1. Source mesh measured and parameters recorded. 2. All parts rebuilt and modified per spec. 3. Overlay and checklist pass. 4. STLs and coupon re-exported clean. 5. A short summary of what changed, what was measured, and what was verified.
+
+## Agent Tooling Conventions
+
+When working in this repo, agents must follow these tooling rules:
+
+1. **Prefer `read_file` over `bash`.** Always use the `read_file` tool to inspect files. Never use `cat`, `head`, `tail`, or any shell command whose purpose is to read file contents.
+2. **Avoid bash redirections.** Do not use `>`, `>>`, `<`, `<<`, `|`, `;`, `&&`, `||`, or backticks in bash commands unless absolutely unavoidable. Prefer the `write_file` and `edit` tools for creating and modifying files.
+3. **Use bash only when necessary.** The only cases where bash is appropriate are:
+   - Docker commands (`docker compose ...`, `docker build ...`)
+   - Git operations (`git commit`, `git push`, etc.)
+   - Running tests or linters that must execute in a container
+   - Commands that have no file-system alternative (e.g., `gh` CLI for GitHub API calls)
+4. **Never use bash to read files.** Even simple checks like `grep` should be done with the dedicated `grep` tool, and file contents should always be read with `read_file`.

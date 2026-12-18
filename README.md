@@ -2,8 +2,8 @@
 
 Raspberry Pi 4B + Freenove FNK0078 7" DSI touchscreen case. All geometry lives in
 `src/case.scad` (self-contained, OpenSCAD 2021.01+, no external libraries), rebuilt
-from the source 3MF ("Touchscreen Case - Revised", Printables model 768496 by
-wookiearocket). The **only** functional change vs. the source: the front bezel
+from the source 3MF of (wookiearocket's Printables model)[https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model]. 
+As such, this has to be considered as a remix. The **only** functional change vs. the source: the front bezel
 clips onto the back plate with 4 printed snap clips instead of 4 × M2.5 × 20 screws.
 The back-plate Pi cutout and everything else are reproduced as measured.
 Vs. the source model, the sloped exterior edges are removed: the bezel's outer
