@@ -37,9 +37,8 @@ aper_w = 158.0;     // screen aperture — section loop bbox x[-79.0, 79.0], z=-
 aper_h =  90.5;     // aperture bbox y[-45.25, 45.25]; sharp corners
 aper_cham = 1.2;    // 45 deg face lead-in — opening 160.4 x 92.99 at z = f_face_z
                     // (screen aperture edge, interior feature — kept)
-edge_cham = 0;      // outer bottom edge: 45 deg chamfer REMOVED (was 1.2) —
-                    // exterior edge is square per request
-top_cham  = 0;       // outer top edge break REMOVED (was 0.6) — square
+edge_cham = 0.6;      // outer bottom edge: 45 deg chamfer, 0.6 mm
+top_cham  = 0.6;       // outer top edge (skirt rim): 45 deg break, 0.6 mm
 
 // ---- Back plate, design z = source local z (rim -5.262, outer face +5.262) -
 b_rim_z   = -5.262;  // open rim — mesh z-min
@@ -48,9 +47,11 @@ b_taper_z =  0.26;   // wall starts tapering 45 deg (both faces) — z-profile
 b_plate_z =  3.674;  // pocket floor / plate underside — ring closes to solid plate
 b_face_z  =  5.262;  // outer face — mesh z-max; plate 1.588 thick
 // plate outer: source tapered 45 deg from 181.66 x 114.16 (at b_plate_z) down to
-// 178.48 x 110.98 (at b_face_z); the sloped exterior rim is REMOVED per request —
-// the plate side is vertical at the wall-top size, back face edge is a sharp 90 deg.
-// wall taper: half-width at z is (env_w/2) - (z - b_taper_z), 45 deg, until plate
+// 178.48 x 110.98 (at b_face_z); the sloped exterior rim is removed vs. the
+// source model — the plate side is vertical at the wall-top size, back face
+// edge is a sharp 90 deg (or a b_face_cham 45 deg chamfer if set).
+b_face_cham = 0.0;  // optional 45 deg chamfer on the back-face outer edge
+                    // (practical edge break; the sloped rim stays removed)
 
 // ---- Back plate: Pi cutout (reproduced EXACTLY as the revised model) --------
 // outline from the z=4.5 section loop (constant through the plate):
@@ -79,16 +80,9 @@ boss_hole_d  = 2.898;      // through hole (M2.5 clearance)
 boss_cbore_d = 5.498;       // counterbore (standoff hex pocket, open at outer face)
 boss_cbore_z = 2.3;
 
-// ---- REMOVED source features (the M2.5 x 20 corner joint) -----------------
-// front: 4 x OD 5.674 boss pads + OD 2.5 holes at (+/-85.36, +/-51.60),
-//        z f_plate_z..f_skirt_z, diagonal ribs to the wall corners.
-// back:  4 x OD 5.674 bosses + OD 3.4 through-holes at (+/-85.36, +/-51.62),
-//        z -3.7..b_face_z, ribs to corners.
-// back rim tabs: 4 x 15.875 x 0.6 at edge midpoints, z b_rim_z..b_wall_z
-//        (bridged the old butt seam — removed with the old joint).
-
 // ---------------------------------------------------------------------------
-// The one modification: printed snap clips
+// The one modification: printed snap clips (replacing the source's 4 x
+// M2.5 x 20 corner screw joint, which is not reproduced)
 // ---------------------------------------------------------------------------
 // Bezel skirt wraps the back-plate edge: the back wall becomes a "tongue" sized
 // to run inside the bezel skirt with clearance. 4 cantilever arms at the edge
@@ -103,9 +97,10 @@ tongue_in_w = tongue_w - 2*wall_t;   // 181.73 tongue inner
 tongue_in_h = tongue_h - 2*wall_t;     // 114.73
 tongue_in_r = tongue_r - wall_t;
 // The wall is one vertical section from the rim to the back face: the source's
-// 45 deg exterior taper (and the inner draft) are removed per request, so the
-// side walls meet the back plate at a sharp 90 deg. The section is the tongue
-// size so the bezel skirt still wraps it with clip_clear.
+// 45 deg exterior taper (and the inner draft) are removed vs. the source
+// model, so the side walls meet the back plate at a sharp 90 deg (or a
+// b_face_cham chamfer).
+// The section is the tongue size so the bezel skirt still wraps it with clip_clear.
 
 asm_dz = 9.413;   // assembly: assembly_z = bezel_z + 5.675 = back_z + 15.088
                   // (source butt joint; back_z = bezel_z - asm_dz)
@@ -143,9 +138,9 @@ pry_cham = pry_d / tan(pry_cham_angle);   // z-run of the chamfer
 pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // board + max component height (incl. connectors)
 
 // ---------------------------------------------------------------------------
-// REAR POD (user-requested addition): open box slipped OVER the Pi 4B from
-// behind the back plate — the face toward the back plate is OPEN (removed), the
-// rim rests on the back-plate outer face. Encloses the whole Pi + DSI ribbon.
+// REAR POD (additional part, not in the source model): open box slipped OVER the Pi 4B from
+// behind the back plate — the face toward the back plate is open, the rim rests
+// on the back-plate outer face. Encloses the whole Pi + DSI ribbon.
 // Fixed to the Pi with 4 x M2.5 hex spacers through the Pi's 58 x 49 hole grid
 // (spacers anchored in the pod LID); no inserts, no other mounts.
 // Pi orientation inside the pod: component side toward the back plate/screen,
@@ -157,10 +152,10 @@ pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // board + max component height (incl
 pod_cx = (pi_main[0] + pi_main[1]) / 2;   // centered on the back-plate Pi cutout
 pod_cy = (pi_main[2] + pi_main[3]) / 2;   // (carries the +1.5 y re-centering)
 pod_w  = 100.0;   // pod outer x — Pi 85 + port overhang + 2 walls; fits the plate
-pod_d  = 63.0;    // pod outer y — Pi 56 + 2 walls; shrunk 5 mm per print feedback
-pod_off_x = -4.0; // pod body shifted -x (toward the no-port short edge) with
-                  // respect to the fixing screw holes / Pi hole grid, per print
-                  // feedback; port cutouts and lid holes stay on the Pi frame
+pod_d  = 63.0;    // pod outer y — Pi 56 + 2 walls; 5 mm narrower than the initial 68 mm
+pod_off_x = -4.0; // pod body offset -x (toward the no-port short edge) from the
+                  // fixing screw holes / Pi hole grid; port cutouts and lid holes
+                  // stay on the Pi frame
 pod_r  = 3.0;     // outer corner radius
 pod_wall  = 2.0;  // side wall thickness
 pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
@@ -344,8 +339,9 @@ module backSolid() {
         // wrapped by the bezel skirt) — no exterior slope, 90 deg at the back
         ring3(tongue_w, tongue_h, tongue_r, tongue_in_w, tongue_in_h, tongue_in_r,
               b_wall_z, b_plate_z);
-        // back plate: vertical side at the same size, sharp 90 deg edge at the face
-        rrect3(tongue_w, tongue_h, tongue_r, b_plate_z, b_face_z);
+        // back plate: vertical side at the same size; edge at the face is a
+        // sharp 90 deg, or a 45 deg chamfer if b_face_cham > 0
+        prism_cham(tongue_w, tongue_h, tongue_r, b_plate_z, b_face_z, 0, b_face_cham);
 
         // 4 screen-standoff bosses hanging from the plate into the pocket
         for (bx = boss_x, by = boss_y) translate([bx, by, boss_z0]) {

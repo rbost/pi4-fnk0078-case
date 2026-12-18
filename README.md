@@ -6,10 +6,11 @@ from the source 3MF ("Touchscreen Case - Revised", Printables model 768496 by
 wookiearocket). The **only** functional change vs. the source: the front bezel
 clips onto the back plate with 4 printed snap clips instead of 4 × M2.5 × 20 screws.
 The back-plate Pi cutout and everything else are reproduced as measured.
-Per request, the sloped edges are squared off: the bezel's outer perimeter
-chamfers are removed (sharp 90° edge at the face), and the back plate's side
-walls are one vertical section from rim to back face — the 45° exterior taper
-and inner draft are gone, so the side walls meet the back plate at a sharp 90°.
+Vs. the source model, the sloped exterior edges are removed: the bezel's outer
+perimeter is square (the edge chamfers are a parameter, `edge_cham`/`top_cham`),
+and the back plate's side walls are one vertical section from rim to back face —
+the 45° exterior taper and inner draft are gone, so the side walls meet the back
+plate at a sharp 90° (optional `b_face_cham` edge break at the back face).
 
 The source 3MF stays in `reference/` (gitignored, third-party — check the
 Printables license before publishing any remix; this repo is private by default).
@@ -88,8 +89,8 @@ openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
 ## Rear pod (`pod()` in `case.scad`)
 
 Open box 100 × 63 × 26 mm, body shifted −4 mm in x (toward the no-port short
-edge) relative to the Pi fixing holes (per print feedback; port cutouts and lid
-holes stay on the Pi frame): the face toward
+edge) relative to the Pi fixing holes (port cutouts and lid holes stay on the
+Pi frame): the face toward
 the back plate is removed, the rim rests on the back plate's outer face, closed 2 mm
 lid outermost; 2 mm walls. Interior holds the whole Pi (85 × 56 × 17 mm, component
 side toward the back plate) standing on the 6 mm spacers between the Pi solder side
