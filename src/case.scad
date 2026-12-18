@@ -12,11 +12,8 @@
 //   openscad -o stl/backplate.stl -D part=\"backplate\" --render src/case.scad
 //   openscad -o stl/coupon.stl     -D part=\"coupon\"    --render src/case.scad
 //   openscad -o stl/pod.stl        -D part=\"pod\"       --render src/case.scad
-// Debug overlay against the source mesh + hardware placeholders:
-//   openscad -o debug.png -D debug=true --imgsize=1400,1000 src/case.scad
 
 part  = "front";    // "front" | "backplate" | "coupon" | "pod"   (override -D part=...)
-debug = false;     // true: overlay rebuilt parts on the imported source 3MF
 
 $fa = 2; $fs = 0.25;  // curve resolution for print-quality arcs
 
@@ -142,9 +139,8 @@ pry_w = 6.0; pry_h = 11.0; pry_d = 1.1; pry_cham_angle = 10;  // pry notch at on
                            // Tool purchase to lever the skirt and release the clip hooks
 pry_cham = pry_d / tan(pry_cham_angle);   // z-run of the chamfer
 
-// ---- Hardware placeholders (debug overlay only) ----------------------------
-pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // Pi 4B, RP-008341-DS-1 (incl. connectors)
-scr_w = 165.0; scr_h = 100.0; scr_thk = 6.5;  // FNK0078 module (approx, tutorial PDF)
+// ---- Pi 4B hardware dimensions (RP-008341-DS-1 / RP-001185-MD-1) ------------
+pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // board + max component height (incl. connectors)
 
 // ---------------------------------------------------------------------------
 // REAR POD (user-requested addition): open box slipped OVER the Pi 4B from
@@ -539,36 +535,9 @@ module pod() {
 }
 
 // ---------------------------------------------------------------------------
-// Debug overlay: rebuilt parts over the source 3MF, assembled, with hardware
-// ---------------------------------------------------------------------------
-// 3MF build-plate (print) transforms, from the <build> items of the source file
-tf_front = [[-2.22e-16, 1, 0, 189.490001],
-            [-1, -2.22e-16, 0, 127.999995],
-            [0, 0, 1, 5.67474985],
-            [0, 0, 0, 1]];
-tf_back  = [[-3.89e-16, -1, 0, 66.509999],
-            [1.22e-16, -3.89e-16, 2.04e-32, 128.000005],
-            [0, -1.22e-16, -1, 5.26200008],
-            [0, 0, 0, 1]];
-
-// ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
-if (debug) {
-    %import("../reference/touchscreen-case-revised.3mf", convexity = 4);  // source, build-plate coords
-    multmatrix(tf_front) front();       // rebuilt bezel over the source bezel
-    multmatrix(tf_back) backPlate();   // rebuilt back over the source back
-    // screen placeholder in the bezel's frame (behind the face plate)
-    multmatrix(tf_front)
-        translate([-scr_w/2, -scr_h/2, f_plate_z - scr_thk])
-            color("blue", 0.4) cube([scr_w, scr_h, scr_thk]);
-    // pod + the Pi it encloses (back-plate frame)
-    multmatrix(tf_back) {
-        color("orange", 0.6) pod();
-        translate([pod_cx - pi_w/2, pod_cy - pi_h/2, pi_comp_z])
-            color("green", 0.4) cube([pi_w, pi_h, pi_thk]);
-    }
-} else if (part == "front") {
+if (part == "front") {
     translate([0, 0, -f_face_z]) front();          // face down on the bed
 } else if (part == "backplate") {
     translate([0, 0, -b_face_z]) backPlate();      // outer face down on the bed
