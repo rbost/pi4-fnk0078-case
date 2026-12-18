@@ -433,6 +433,19 @@ module coupon() {
         }
 }
 
+// one slanted vent-slot cutter: slot of length vent_slot_l along local Y,
+// width vent_slot_w, slanted by `slant` degrees about local X, extruded along
+// local X far enough to go through a pod wall
+module ventSlot(slant) {
+    rotate([slant, 0, 0])
+        hull() {
+            translate([0, -(vent_slot_l - vent_slot_w)/2, 0])
+                rotate([0, 90, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+            translate([0,  (vent_slot_l - vent_slot_w)/2, 0])
+                rotate([0, 90, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+        }
+}
+
 // ---------------------------------------------------------------------------
 // REAR POD: open box over the Pi (open face toward the back plate, rim on the
 // outer face at z = b_face_z, closed lid at pod_top_z). Encloses the Pi
@@ -443,7 +456,7 @@ module coupon() {
 module pod() {
     difference() {
         union() {
-            translate([pod_cx + pod_off_x, pod_cy, 0]) union() {
+            translate([pod_cx + pod_off_x, pod_cy, 0]) {
                 ring3(pod_w, pod_d, pod_r, pod_w - 2*pod_wall, pod_d - 2*pod_wall,
                       pod_r - pod_wall, b_face_z, pod_top_z - pod_lid_t);   // walls
                 rrect3(pod_w, pod_d, pod_r, pod_top_z - pod_lid_t, pod_top_z);  // lid
@@ -474,48 +487,28 @@ module pod() {
                     translate([sx*fan_grid/2, sy*fan_grid/2, 0])
                         cylinder(d = fan_hole_d, h = pod_lid_t + 2);
             }
-            // -x wall: slots slanted 45 deg in the (y, z) plane, vent_short_cols
-            // columns centered on the wall
+            // -x wall: vent_short_cols centered columns, slanted in the (y, z) plane
             for (c = [0 : vent_short_cols - 1],
                  j = (c - (vent_short_cols - 1)/2) * vent_slot_pitch,
                  k = [b_face_z + vent_slot_z0 : vent_slot_pitch :
                       pod_top_z - pod_lid_t - vent_slot_z0])
                 translate([pod_cx + pod_off_x - pod_w/2 - (pod_wall+4)/2, pod_cy + j, k])
-                    rotate([vent_slant, 0, 0])
-                        hull() {
-                            translate([0, -(vent_slot_l - vent_slot_w)/2, 0])
-                                rotate([0, 90, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
-                            translate([0,  (vent_slot_l - vent_slot_w)/2, 0])
-                                rotate([0, 90, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
-                        }
-            // +y wall (GPIO side): slots slanted 45 deg in the (x, z) plane,
-            // grid centered; cutter extends in +y through the wall
+                    ventSlot(vent_slant);
+            // +y wall (GPIO side): centered grid, slanted in the (x, z) plane
             for (i = [-floor((pod_w/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch :
                       vent_slot_pitch :
                       floor((pod_w/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch],
                  k = [b_face_z + vent_slot_z0 : vent_slot_pitch :
                       pod_top_z - pod_lid_t - vent_slot_z0])
                 translate([pod_cx + pod_off_x + i, pod_cy + pod_d/2 - (pod_wall+4)/2, k])
-                    rotate([0, -vent_slant, 0])
-                        hull() {
-                            translate([-(vent_slot_l - vent_slot_w)/2, 0, 0])
-                                rotate([-90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
-                            translate([ (vent_slot_l - vent_slot_w)/2, 0, 0])
-                                rotate([-90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
-                        }
+                    rotate([0, 0, 90]) ventSlot(-vent_slant);
             // -y wall (long edge with the ports): one centered row of slanted
-            // slots above the port cutouts; cutter extends in -y through the wall
+            // slots above the port cutouts
             for (c = [0 : vent_long_cols - 1],
                  i = (c - (vent_long_cols - 1)/2) * vent_slot_pitch)
                 translate([pod_cx + pod_off_x + i, pod_cy - pod_d/2 + (pod_wall+4)/2,
                            b_face_z + port_h_long + vent_long_row])
-                    rotate([0, vent_slant, 0])
-                        hull() {
-                            translate([-(vent_slot_l - vent_slot_w)/2, 0, 0])
-                                rotate([90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
-                            translate([ (vent_slot_l - vent_slot_w)/2, 0, 0])
-                                rotate([90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
-                        }
+                    rotate([0, 0, -90]) ventSlot(-vent_slant);
         }
         // port cutouts, -y wall (long edge: USB-C / HDMI / AV), along x
         if (port_fill_webs)
@@ -565,14 +558,10 @@ if (debug) {
     %import("../reference/touchscreen-case-revised.3mf", convexity = 4);  // source, build-plate coords
     multmatrix(tf_front) front();       // rebuilt bezel over the source bezel
     multmatrix(tf_back) backPlate();   // rebuilt back over the source back
-    // hardware placeholders in the bezel's frame (behind the face plate)
-    multmatrix(tf_front) {
+    // screen placeholder in the bezel's frame (behind the face plate)
+    multmatrix(tf_front)
         translate([-scr_w/2, -scr_h/2, f_plate_z - scr_thk])
             color("blue", 0.4) cube([scr_w, scr_h, scr_thk]);
-        translate([(pi_main[0]+pi_main[1])/2 - pi_w/2, (pi_main[2]+pi_main[3])/2 - pi_h/2,
-                   f_plate_z + scr_thk])
-            color("green", 0.4) cube([pi_w, pi_h, pi_thk]);
-    }
     // pod + the Pi it encloses (back-plate frame)
     multmatrix(tf_back) {
         color("orange", 0.6) pod();
@@ -586,5 +575,5 @@ if (debug) {
 } else if (part == "coupon") {
     coupon();
 } else if (part == "pod") {
-    translate([0, 0, -b_face_z]) pod();          // base down on the bed
+    translate([0, 0, -b_face_z]) pod();          // rim down on the bed
 }
