@@ -87,7 +87,9 @@ openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
 
 ## Rear pod (`pod()` in `case.scad`)
 
-Open box 100 × 68 × 26 mm centered on the back-plate Pi cutout: the face toward
+Open box 100 × 63 × 26 mm, body shifted −4 mm in x (toward the no-port short
+edge) relative to the Pi fixing holes (per print feedback; port cutouts and lid
+holes stay on the Pi frame): the face toward
 the back plate is removed, the rim rests on the back plate's outer face, closed 2 mm
 lid outermost; 2 mm walls. Interior holds the whole Pi (85 × 56 × 17 mm, component
 side toward the back plate) standing on the 6 mm spacers between the Pi solder side
@@ -103,6 +105,19 @@ port cutouts open at the rim (no bottom bar, the pod slides over the Pi) at the 
 (−y) wall at 11.2 / 26.0 / 39.5 / 54.0 mm from the board edge; Ethernet + 2 × USB-A
 stacks in the adjacent short (+x) wall at 45.75 / 27.0 / 9.0 mm from the shared
 corner edge. No GPIO cutout. Print rim-down (open face on the bed), no supports.
+
+### Pod venting option (Malolo's screw-less Pi 4 case config — Printables 4074)
+
+Single toggle `pod_vent = false|true`. When true: plain top (lid) with a 40 mm
+fan hole centered (`fan_open_d` Ø38 + 4 × Ø4.0 on the 32 mm `fan_grid`), and
+45° slanted slots on the two sides WITHOUT ports (the −x wall and the +y /
+GPIO-side wall) — 2 × 12 mm rounded slots (`vent_slot_w/l`, slant `vent_slant`,
+grid `vent_slot_pitch`/`vent_slot_z0`; the short −x wall gets `vent_short_cols`
+columns centered on the wall, and the long −y (port) wall gets one centered row
+of `vent_long_cols` slots above the port cutouts (`vent_long_row`); the +x port
+wall stays plain.
+
+Export e.g. `openscad -o stl/pod.stl -D 'part="pod"' -D 'pod_vent=true' src/case.scad`.
 
 ## Clip joint parameters (all in the `case.scad` parameter block)
 

@@ -161,7 +161,10 @@ scr_w = 165.0; scr_h = 100.0; scr_thk = 6.5;  // FNK0078 module (approx, tutoria
 pod_cx = (pi_main[0] + pi_main[1]) / 2;   // centered on the back-plate Pi cutout
 pod_cy = (pi_main[2] + pi_main[3]) / 2;   // (carries the +1.5 y re-centering)
 pod_w  = 100.0;   // pod outer x — Pi 85 + port overhang + 2 walls; fits the plate
-pod_d  = 68.0;    // pod outer y — Pi 56 + 2 walls
+pod_d  = 63.0;    // pod outer y — Pi 56 + 2 walls; shrunk 5 mm per print feedback
+pod_off_x = -4.0; // pod body shifted -x (toward the no-port short edge) with
+                  // respect to the fixing screw holes / Pi hole grid, per print
+                  // feedback; port cutouts and lid holes stay on the Pi frame
 pod_r  = 3.0;     // outer corner radius
 pod_wall  = 2.0;  // side wall thickness
 pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
@@ -221,6 +224,24 @@ port_h_short = 16.0 + 2.0;   // max short-edge port height + clearance
 port_fill_webs = true;   // true: keep the wall webs between port slots (separate
                          // openings per port); false: no webs — one continuous
                          // slot spanning all ports on each wall
+// Venting option — Malolo's screw-less Pi 4 case config (Printables 4074):
+// plain top with a 40 mm fan hole; slanted (45 deg) slots on the sides WITHOUT
+// ports (the -x wall and the +y / GPIO-side wall); port walls stay plain.
+pod_vent = false;        // true: fan hole in the lid + slanted slots on port-free walls
+fan_open_d = 38.0;       // 40 mm fan: blade opening in the lid (centered)
+fan_hole_d = 4.0;        // fan corner screw holes (M4 clearance)
+fan_grid   = 32.0;       // fan corner hole grid
+vent_slot_w = 2.0;       // vent slots: width
+vent_slot_l = 12.0;      // vent slots: length
+vent_slant  = 45.0;      // vent slots: slant angle in the wall plane
+vent_slot_pitch = 10.0;  // vent slots: grid pitch along the wall and in z
+vent_slot_z0 = 6.0;      // vent slots: first row offset above the rim
+vent_short_cols = 6;     // slot columns on the short (-x) wall, centered on it
+                         // (even count -> columns at half-pitch offsets)
+vent_long_cols = 9;      // slot columns on the long (-y) wall, centered on it
+vent_long_row = 8.0;     // z offset of the single slot row on the long (-y) wall
+                         // above the port cutouts; 8.0 puts it at the same height
+                         // as the TOP slot row on the -x/+y side walls
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -422,7 +443,7 @@ module coupon() {
 module pod() {
     difference() {
         union() {
-            translate([pod_cx, pod_cy, 0]) union() {
+            translate([pod_cx + pod_off_x, pod_cy, 0]) union() {
                 ring3(pod_w, pod_d, pod_r, pod_w - 2*pod_wall, pod_d - 2*pod_wall,
                       pod_r - pod_wall, b_face_z, pod_top_z - pod_lid_t);   // walls
                 rrect3(pod_w, pod_d, pod_r, pod_top_z - pod_lid_t, pod_top_z);  // lid
@@ -444,6 +465,58 @@ module pod() {
                 translate([0, 0, pod_lid_t + pod_boss_h + 1 - pod_cbore_depth])
                     cylinder(d = boss_cbore_d, h = pod_cbore_depth + 1);
             }
+        // venting (Malolo config): 40 mm fan hole in the lid; 45 deg slanted
+        // slots on the port-free walls (-x wall and +y / GPIO-side wall)
+        if (pod_vent) {
+            translate([pod_cx + pod_off_x, pod_cy, pod_top_z - pod_lid_t - 1]) {
+                cylinder(d = fan_open_d, h = pod_lid_t + 2);
+                for (sx = [-1, 1], sy = [-1, 1])
+                    translate([sx*fan_grid/2, sy*fan_grid/2, 0])
+                        cylinder(d = fan_hole_d, h = pod_lid_t + 2);
+            }
+            // -x wall: slots slanted 45 deg in the (y, z) plane, vent_short_cols
+            // columns centered on the wall
+            for (c = [0 : vent_short_cols - 1],
+                 j = (c - (vent_short_cols - 1)/2) * vent_slot_pitch,
+                 k = [b_face_z + vent_slot_z0 : vent_slot_pitch :
+                      pod_top_z - pod_lid_t - vent_slot_z0])
+                translate([pod_cx + pod_off_x - pod_w/2 - (pod_wall+4)/2, pod_cy + j, k])
+                    rotate([vent_slant, 0, 0])
+                        hull() {
+                            translate([0, -(vent_slot_l - vent_slot_w)/2, 0])
+                                rotate([0, 90, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+                            translate([0,  (vent_slot_l - vent_slot_w)/2, 0])
+                                rotate([0, 90, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+                        }
+            // +y wall (GPIO side): slots slanted 45 deg in the (x, z) plane,
+            // grid centered; cutter extends in +y through the wall
+            for (i = [-floor((pod_w/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch :
+                      vent_slot_pitch :
+                      floor((pod_w/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch],
+                 k = [b_face_z + vent_slot_z0 : vent_slot_pitch :
+                      pod_top_z - pod_lid_t - vent_slot_z0])
+                translate([pod_cx + pod_off_x + i, pod_cy + pod_d/2 - (pod_wall+4)/2, k])
+                    rotate([0, -vent_slant, 0])
+                        hull() {
+                            translate([-(vent_slot_l - vent_slot_w)/2, 0, 0])
+                                rotate([-90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+                            translate([ (vent_slot_l - vent_slot_w)/2, 0, 0])
+                                rotate([-90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+                        }
+            // -y wall (long edge with the ports): one centered row of slanted
+            // slots above the port cutouts; cutter extends in -y through the wall
+            for (c = [0 : vent_long_cols - 1],
+                 i = (c - (vent_long_cols - 1)/2) * vent_slot_pitch)
+                translate([pod_cx + pod_off_x + i, pod_cy - pod_d/2 + (pod_wall+4)/2,
+                           b_face_z + port_h_long + vent_long_row])
+                    rotate([0, vent_slant, 0])
+                        hull() {
+                            translate([-(vent_slot_l - vent_slot_w)/2, 0, 0])
+                                rotate([90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+                            translate([ (vent_slot_l - vent_slot_w)/2, 0, 0])
+                                rotate([90, 0, 0]) cylinder(d = vent_slot_w, h = pod_wall + 4);
+                        }
+        }
         // port cutouts, -y wall (long edge: USB-C / HDMI / AV), along x
         if (port_fill_webs)
             for (p = port_long)
@@ -459,11 +532,11 @@ module pod() {
         // port cutouts, +x wall (short edge: USB / Ethernet), along y
         if (port_fill_webs)
             for (p = port_short)
-                translate([pod_cx + pod_w/2 - pod_wall - 1,
+                translate([pod_cx + pod_off_x + pod_w/2 - pod_wall - 1,
                            pi_y0 + p[0] - p[1]/2, port_z0 - 1])
                     cube([pod_wall + 2, p[1], port_h_short + 1]);
         else  // one continuous slot spanning all short-edge ports
-            translate([pod_cx + pod_w/2 - pod_wall - 1,
+            translate([pod_cx + pod_off_x + pod_w/2 - pod_wall - 1,
                        pi_y0 + min([for (p = port_short) p[0] - p[1]/2]), port_z0 - 1])
                 cube([pod_wall + 2,
                       max([for (p = port_short) p[0] + p[1]/2])
