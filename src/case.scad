@@ -13,21 +13,43 @@
 //   openscad -o stl/coupon.stl     -D part=\"coupon\"    --render src/case.scad
 //   openscad -o stl/pod.stl        -D part=\"pod\"       --render src/case.scad
 
-part  = "front";    // "front" | "backplate" | "coupon" | "pod"   (override -D part=...)
-
 $fa = 2; $fs = 0.25;  // curve resolution for print-quality arcs
+
+// Fixed wall thickness (measured from the source mesh)
+wall_t = 1.60;   // skirt/wall thickness — outer 94.24 minus inner 92.64 half-widths
+
+// ---------------------------------------------------------------------------
+// USER PARAMETERS — the ones meant to be tweaked from the OpenSCAD interface
+// ---------------------------------------------------------------------------
+part = "front";      // export selector: "front" | "backplate" | "coupon" | "pod"
+
+env_r = 12.70;       // outer corner radius of the case (0 = square corners)
+in_r  = env_r - wall_t;  // inner (skirt) corner radius, follows env_r
+
+edge_cham   = 0.6;   // bezel face-edge 45 deg chamfer
+top_cham    = 0.6;   // bezel skirt-rim 45 deg chamfer
+b_face_cham = 0.0;   // back-plate back-face edge chamfer (0 = sharp 90 deg)
+
+pod_r = 3.0;         // pod corner radius (0 = square)
+
+spacer_h = 6.0;      // M2.5 hex spacer height between Pi and pod lid —
+                     // choose from 6 / 8 / 10 / 12 / 15 / 20 mm
+
+pod_vent   = false;  // pod venting: 40 mm fan hole in the lid + slanted slots
+fan_open_d = 38.0;   //   fan blade opening
+fan_hole_d = 4.0;    //   fan corner screw holes
+fan_grid   = 32.0;   //   fan corner hole grid
+
+port_fill_webs = true;  // keep the wall webs between the pod's port cutouts
+                        // (false: one continuous slot per port wall)
 
 // ---------------------------------------------------------------------------
 // Shared measured parameters
 // ---------------------------------------------------------------------------
 env_w = 188.48;   // envelope x extent — mesh bbox x[-94.24, +94.24] (both objects)
 env_h = 120.98;   // envelope y extent — mesh bbox y[-60.49, +60.49]
-env_r = 12.70;    // outer corner radius — LSQ circle fit on corner arc of the
-                  // z=2.0 section loop (max residual 0.001 mm)
-wall_t = 1.60;    // skirt/wall thickness — outer 94.24 minus inner 92.64 half-widths
 in_w = env_w - 2*wall_t;  // 185.28 — inner loop bbox x[-92.64, 92.64] at mid-height
 in_h = env_h - 2*wall_t;  // 117.78 — inner loop bbox y[-58.89, 58.89]
-in_r = 11.11;     // inner corner radius — circle fit (env_r - wall_t)
 
 // ---- Front bezel, design z = source local z (face at z = -5.675) -----------
 f_face_z  = -5.675;  // front face plane — mesh z-min / z-histogram extreme
@@ -37,8 +59,6 @@ aper_w = 158.0;     // screen aperture — section loop bbox x[-79.0, 79.0], z=-
 aper_h =  90.5;     // aperture bbox y[-45.25, 45.25]; sharp corners
 aper_cham = 1.2;    // 45 deg face lead-in — opening 160.4 x 92.99 at z = f_face_z
                     // (screen aperture edge, interior feature — kept)
-edge_cham = 0.6;      // outer bottom edge: 45 deg chamfer, 0.6 mm
-top_cham  = 0.6;       // outer top edge (skirt rim): 45 deg break, 0.6 mm
 
 // ---- Back plate, design z = source local z (rim -5.262, outer face +5.262) -
 b_rim_z   = -5.262;  // open rim — mesh z-min
@@ -50,8 +70,6 @@ b_face_z  =  5.262;  // outer face — mesh z-max; plate 1.588 thick
 // 178.48 x 110.98 (at b_face_z); the sloped exterior rim is removed vs. the
 // source model — the plate side is vertical at the wall-top size, back face
 // edge is a sharp 90 deg (or a b_face_cham 45 deg chamfer if set).
-b_face_cham = 0.0;  // optional 45 deg chamfer on the back-face outer edge
-                    // (practical edge break; the sloped rim stays removed)
 
 // ---- Back plate: Pi cutout (reproduced EXACTLY as the revised model) --------
 // outline from the z=4.5 section loop (constant through the plate):
@@ -156,7 +174,6 @@ pod_d  = 63.0;    // pod outer y — Pi 56 + 2 walls; 5 mm narrower than the ini
 pod_off_x = -4.0; // pod body offset -x (toward the no-port short edge) from the
                   // fixing screw holes / Pi hole grid; port cutouts and lid holes
                   // stay on the Pi frame
-pod_r  = 3.0;     // outer corner radius
 pod_wall  = 2.0;  // side wall thickness
 pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
 // local boss pads on the INNER face of the lid around the 4 screw holes, giving
@@ -164,11 +181,8 @@ pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
 // flat — screw heads sit flush with it
 pod_boss_d = boss_d;       // same OD as the backplate bosses (8.889)
 pod_boss_h = 1.0;          // pad height into the pod interior
-spacer_h = 6.0;   // CHOSEN M2.5 hex spacer height from {6,8,10,12,15,20}: spans the
-                  // gap between the Pi solder side and the pod lid inner face; the
-                  // smallest that clears the solder bumps (~2.5 mm) with margin.
-                  // Screw plan: M2.5 through each pod-lid hole into one spacer end,
-                  // M2.5 through each Pi hole into the other end (no inserts).
+// spacer_h is a USER PARAMETER (top of file); screw plan: M2.5 through each
+// pod-lid hole into one spacer end, M2.5 through each Pi hole into the other end
 hole_grid_x = 58.0; hole_grid_y = 49.0;   // Pi 4B mounting-hole grid, RP-001185-MD-1
 hole_edge_x = 3.5;   // first hole 3.5 mm from the LEFT board edge (drawing chain
                      // 3.5 | 29 | 29: holes at 3.5 and 61.5 -> grid asymmetric in x)
@@ -212,16 +226,10 @@ port_z0 = b_face_z;   // cutouts are OPEN AT THE RIM (no bottom bar): the pod
 // short-edge USB stacks Z=16.0 / Ethernet Z=13.5 -> keep those slots tall
 port_h_long  = 6.0 + 2.0;    // max long-edge port height + clearance
 port_h_short = 16.0 + 2.0;   // max short-edge port height + clearance
-port_fill_webs = true;   // true: keep the wall webs between port slots (separate
-                         // openings per port); false: no webs — one continuous
-                         // slot spanning all ports on each wall
 // Venting option — Malolo's screw-less Pi 4 case config (Printables 4074):
 // plain top with a 40 mm fan hole; slanted (45 deg) slots on the sides WITHOUT
 // ports (the -x wall and the +y / GPIO-side wall); port walls stay plain.
-pod_vent = false;        // true: fan hole in the lid + slanted slots on port-free walls
-fan_open_d = 38.0;       // 40 mm fan: blade opening in the lid (centered)
-fan_hole_d = 4.0;        // fan corner screw holes (M4 clearance)
-fan_grid   = 32.0;       // fan corner hole grid
+// pod_vent / fan_open_d / fan_hole_d / fan_grid are USER PARAMETERS (top of file)
 vent_slot_w = 2.0;       // vent slots: width
 vent_slot_l = 12.0;      // vent slots: length
 vent_slant  = 45.0;      // vent slots: slant angle in the wall plane
