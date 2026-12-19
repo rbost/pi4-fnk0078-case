@@ -20,6 +20,8 @@ On top of that, the repo adds a **rear pod** for the Pi (`pod()`): an open box
 behind the back plate, fixed to the Pi with M2.5 hex spacers, with port cutouts
 and optional venting / 40 mm fan hole.
 
+Parts of this project were designed and debugged interactively with Mistral Vibe (AI
+coding assistant).
 
 ## Files
 
@@ -36,12 +38,36 @@ and optional venting / 40 mm fan hole.
 
 ## Build / export
 
+### Using the command line
+
 ```sh
 openscad -o stl/front.stl      --render -D 'part="front"'     src/case.scad
 openscad -o stl/backplate.stl --render -D 'part="backplate"' src/case.scad
 openscad -o stl/coupon.stl    --render -D 'part="coupon"'    src/case.scad
 openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
 ```
+
+The main parameters live in the `USER PARAMETERS` block at the top of
+`src/case.scad` and can be tweaked from OpenSCAD's customizer (or with `-D`):
+
+| Parameter                                | Default           | Meaning                                                                                    |
+| ---------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------ |
+| `part`                                   | `"front"`         | export selector: `"front"`, `"backplate"`, `"coupon"`, `"pod"`                             |
+| `env_r`                                  | `12.70`           | outer corner radius of the case (`0` = square corners)                                     |
+| `edge_cham`                              | `0.6`             | bezel face-edge 45° chamfer                                                                |
+| `top_cham`                               | `0.6`             | bezel skirt-rim 45° chamfer                                                                |
+| `b_face_cham`                            | `0.0`             | back-plate back-face edge chamfer (`0` = sharp 90°)                                        |
+| `pod_r`                                  | `3.0`             | pod corner radius (`0` = square)                                                           |
+| `spacer_h`                               | `20.0`            | M2.5 hex spacer length Pi↔pod lid (6/8/10/12/15/20 mm; 20 fills the space)                 |
+| `pod_vent`                               | `false`           | pod venting: 40 mm fan hole in the lid + 45° slanted side slots                            |
+| `fan_open_d` / `fan_hole_d` / `fan_grid` | `38` / `4` / `32` | fan blade opening, corner screw holes, hole grid (only with `pod_vent`)                    |
+| `port_fill_webs`                         | `true`            | keep the webs between the pod's port cutouts (`false` = one continuous slot per port wall) |
+
+### Using the GUI
+
+Open the `src/case.scad` file with your OpenSCAD (preferably a nightly build) 
+application and open the customizer panel. For the `part` parameter, enter `front`,
+`backplate` or `pod` to pick the part to export.
 
 ## Print settings
 
