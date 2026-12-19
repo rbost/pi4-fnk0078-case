@@ -46,10 +46,18 @@ Parametric OpenSCAD reproduction of a Printables case (model 768496) for a Raspb
 When working in this repo, agents must follow these tooling rules:
 
 1. **Prefer `read_file` over `bash`.** Always use the `read_file` tool to inspect files. Never use `cat`, `head`, `tail`, or any shell command whose purpose is to read file contents.
-2. **Avoid bash redirections.** Do not use `>`, `>>`, `<`, `<<`, `|`, `;`, `&&`, `||`, or backticks in bash commands unless absolutely unavoidable. Prefer the `write_file` and `edit` tools for creating and modifying files.
+2. **Avoid redirections.** Do not use `>`, `>>`, `<`, `<<`, `|`, `;`, `&&`, `||`, or backticks in shell commands unless absolutely unavoidable. Always prefer the `write_file` and `edit` tools for creating and modifying files.
 3. **Use bash only when necessary.** The only cases where bash is appropriate are:
    - Docker commands (`docker compose ...`, `docker build ...`)
    - Git operations (`git commit`, `git push`, etc.)
    - Running tests or linters that must execute in a container
    - Commands that have no file-system alternative (e.g., `gh` CLI for GitHub API calls)
 4. **Never use bash to read files.** Even simple checks like `grep` should be done with the dedicated `grep` tool, and file contents should always be read with `read_file`.
+5. **Never create or modify files with scripts.** Do not use `python3`, `perl`,
+   `awk`, `sed -i`, `ruby`, `node`, or any other interpreter to write, rewrite,
+   or patch files — not even for "small" batch replacements. All file creation and
+   modification goes through the `write_file` and `edit` tools only, one change
+   at a time. Scripts may only be *run* when they are the project's own toolchain
+   (e.g. `openscad`) or when *reading* build outputs for verification (e.g.
+   parsing an exported STL) — never to modify repo files. If a change touches
+   many lines, make several `edit` calls instead of one script.
