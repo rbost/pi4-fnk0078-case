@@ -131,5 +131,5 @@ one pry notch at a skirt corner. Slots are 10 mm wide through the 1.6 mm tongue.
 - **Source code (`src/case.scad`)**: GPL-3.0-or-later (see `LICENSE`).
 - **Exported STLs (`stl/`)**: derivatives of the source model —
   [Printables model 768496](https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model)
-  by wookiearocket, licensed **CC BY-SA 4.0** (remixing allowed) — so the STLs are
+  by wookiearocket, licensed **CC BY-NC 4.0** (remixing allowed) — so the STLs are
   published under CC BY-SA 4.0 with attribution to the original author.
