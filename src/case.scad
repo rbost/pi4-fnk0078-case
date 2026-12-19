@@ -553,5 +553,5 @@ if (part == "front") {
 } else if (part == "coupon") {
     coupon();
 } else if (part == "pod") {
-    translate([0, 0, -b_face_z]) pod();          // rim down on the bed
+    translate([0, 0, pod_top_z]) mirror([0, 0, 1]) pod();  // back (lid) down on the bed, rim up
 }
