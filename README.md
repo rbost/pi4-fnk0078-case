@@ -1,9 +1,11 @@
 # rpi4-freenove-case — parametric reproduction of Printables 768496 with a clip-on bezel
 
 Raspberry Pi 4B + Freenove FNK0078 7" DSI touchscreen case. All geometry lives in
-`src/case.scad` (self-contained, OpenSCAD 2021.01+, no external libraries), rebuilt
-from the source 3MF of (wookiearocket's Printables model)[https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model]. 
-As such, this has to be considered as a remix. The **only** functional change vs. the source: the front bezel
+`src/case.scad` (self-contained, OpenSCAD, no external libraries), rebuilt
+from the source 3MF of (wookiearocket's Printables model)[https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model].
+As such, this model has to be considered as a remix.
+
+The **only** functional change vs. the source: the front bezel
 clips onto the back plate with 4 printed snap clips instead of 4 × M2.5 × 20 screws.
 The back-plate Pi cutout and everything else are reproduced as measured.
 Vs. the source model, the sloped exterior edges are removed: the bezel's outer
@@ -12,8 +14,6 @@ and the back plate's side walls are one vertical section from rim to back face �
 the 45° exterior taper and inner draft are gone, so the side walls meet the back
 plate at a sharp 90° (optional `b_face_cham` edge break at the back face).
 
-The source 3MF stays in `reference/` (gitignored, third-party — check the
-Printables license before publishing any remix; this repo is private by default).
 
 ## Files
 
@@ -125,3 +125,11 @@ Export e.g. `openscad -o stl/pod.stl -D 'part="pod"' -D 'pod_vent=true' src/case
 Arm 1.1 mm thick × 6 mm wide, hook engagement 0.9 mm, hook deflects 0.675 mm (< 1 mm)
 to snap, 0.175 mm running clearance per side, 45° lead-ins on arm hook and slot,
 one pry notch at a skirt corner. Slots are 10 mm wide through the 1.6 mm tongue.
+
+## License
+
+- **Source code (`src/case.scad`)**: GPL-3.0-or-later (see `LICENSE`).
+- **Exported STLs (`stl/`)**: derivatives of the source model —
+  [Printables model 768496](https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model)
+  by wookiearocket, licensed **CC BY-SA 4.0** (remixing allowed) — so the STLs are
+  published under CC BY-SA 4.0 with attribution to the original author.

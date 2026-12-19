@@ -3,6 +3,11 @@
 // with the ONLY functional change: the front bezel clips onto the back plate
 // (printed snap clips) instead of 4 x M2.5 x 20 corner screws.
 //
+// LICENSE: this source code is licensed under GPL-3.0-or-later (see LICENSE).
+// The exported STLs are derivatives of the source model
+// (https://www.printables.com/model/768496 by wookiearocket, CC BY-SA 4.0,
+// remixing allowed) and are licensed under CC BY-SA 4.0 with attribution.
+//
 // Self-contained, OpenSCAD 2021.01+. No external libraries.
 // Dimensions measured from the source 3MF (reference/touchscreen-case-revised.3mf,
 // objects "Front Bezel - Revised" / "Back Cover - Revised"); annotations say how.
