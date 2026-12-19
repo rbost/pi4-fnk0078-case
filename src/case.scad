@@ -5,8 +5,8 @@
 //
 // LICENSE: this source code is licensed under GPL-3.0-or-later (see LICENSE).
 // The exported STLs are derivatives of the source model
-// (https://www.printables.com/model/768496 by wookiearocket, CC BY-SA 4.0,
-// remixing allowed) and are licensed under CC BY-SA 4.0 with attribution.
+// (https://www.printables.com/model/768496 by wookiearocket, CC BY-NC 4.0,
+// remixing allowed) and are licensed under CC BY-NC 4.0 with attribution.
 //
 // Self-contained, OpenSCAD 2021.01+. No external libraries.
 // Dimensions measured from the source 3MF (reference/touchscreen-case-revised.3mf,
