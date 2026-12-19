@@ -80,12 +80,14 @@ openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
 
 - 4 × M2.5 standoffs (included with the FNK0078 kit)
 - 4 × M2.5 × 15 and 4 × M2.5 × 10 screws
-- **4 × M2.5 hex spacers, 6 mm** (pod-to-Pi fixing; chosen from the available
-  6/8/10/12/15/20 mm — the smallest that clears the Pi's solder side
-  (~2.5 mm) with margin, keeping the pod low) + 8 × M2.5 × 10 screws for them
-- Geekworm P165-B 11 mm heatsink (or anything within the same clearance)
+- **4 × M2.5 hex spacers, 20 mm** (pod-to-Pi fixing; chosen from the available
+  6/8/10/12/15/20 mm — 20 mm fills the space between the Pi board's lid-side
+  face and the pod lid boss pads, `spacer_h` in `src/case.scad`) + 8 × M2.5 × 10
+  screws for them
 - DSI ribbon cable (FNK0078 kit)
-- **No** M2.5 × 20 screws, no heat-set inserts — the front-to-back joint is printed clips
+- Heatsinks (beware of the clearance if you are using a fan)
+- A 40 mm 5V fan
+- **No heat-set inserts** — the front-to-back joint is printed clips
 
 ## License
 

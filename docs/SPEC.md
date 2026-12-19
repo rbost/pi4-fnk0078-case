@@ -161,13 +161,15 @@ back plate is open; the rim rests on the back plate's outer face). An earlier
 sketch (flat-back pod on 21 mm printed spacers with an NF-A4x10 fan, M2.5 x 30
 screws into the kit standoffs) is superseded by the design below.
 
-- Footprint 100 x 63 x 26 mm (2 mm walls/lid, corner radius `pod_r`), body offset
+- Footprint 100 x 63 x 25.4 mm (2 mm walls/lid, corner radius `pod_r`), body offset
   `pod_off_x = -4` mm in x from the Pi fixing-hole grid (toward the no-port short
   edge); port cutouts and lid holes stay on the Pi frame. Print back-down (lid on
   the bed, rim up), no supports.
-- Fixing: 4 x M2.5 hex spacers between the Pi solder side and the lid inner face,
-  height `spacer_h = 6` mm — chosen from the available 6/8/10/12/15/20 mm as the
-  smallest that clears the Pi solder side (~2.5 mm) with margin. Screw plan:
+- Fixing: 4 x M2.5 hex spacers between the Pi board's lid-side face and the lid
+  boss pads, length `spacer_h = 20` mm — chosen from the available
+  6/8/10/12/15/20 mm; 20 mm fills the space (the lid sits at
+  `pi_comp_z + pi_board_t + spacer_h + pod_boss_h`, so the spacer length is exactly
+  `spacer_h`). Screw plan:
   M2.5 through each lid hole into one spacer end, M2.5 through each Pi hole into
   the other end. No inserts, no other mounting points.
 - Lid screw holes match the backplate boss holes exactly: Ø2.898 through

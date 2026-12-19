@@ -37,8 +37,9 @@ b_face_cham = 0.0;   // back-plate back-face edge chamfer (0 = sharp 90 deg)
 
 pod_r = 3.0;         // pod corner radius (0 = square)
 
-spacer_h = 6.0;      // M2.5 hex spacer height between Pi and pod lid —
-                     // choose from 6 / 8 / 10 / 12 / 15 / 20 mm
+spacer_h = 20.0;     // M2.5 hex spacer LENGTH between the Pi board's lid-side
+                     // face and the pod lid boss pads — choose from
+                     // 6 / 8 / 10 / 12 / 15 / 20 mm; 20 mm fills the space
 
 pod_vent   = false;  // pod venting: 40 mm fan hole in the lid + slanted slots
 fan_open_d = 38.0;   //   fan blade opening
@@ -158,7 +159,7 @@ pry_w = 6.0; pry_h = 11.0; pry_d = 1.1; pry_cham_angle = 10;  // pry notch at on
 pry_cham = pry_d / tan(pry_cham_angle);   // z-run of the chamfer
 
 // ---- Pi 4B hardware dimensions (RP-008341-DS-1 / RP-001185-MD-1) ------------
-pi_w = 85.0; pi_h = 56.0; pi_thk = 17.0;   // board + max component height (incl. connectors)
+pi_w = 85.0; pi_h = 56.0; pi_board_t = 1.4;   // board outline + bare PCB thickness (RP-001185-MD-1)
 
 // ---------------------------------------------------------------------------
 // REAR POD (additional part, not in the source model): open box slipped OVER the Pi 4B from
@@ -198,8 +199,9 @@ hole_edge_y = 3.5;   // holes 3.5 mm from the bottom/top board edges (49 grid)
 pod_cbore_depth = 2.5;
 rim_clear = 1.0;                          // gap between pod rim and Pi component side
 pi_comp_z = b_face_z + rim_clear;         // Pi component side (faces the back plate)
-pi_back_z = pi_comp_z + pi_thk;           // Pi solder side (faces the lid)
-pod_lid_in_z = pi_back_z + spacer_h;      // lid inner face = Pi back + spacer
+pod_lid_in_z = pi_comp_z + pi_board_t + spacer_h + pod_boss_h;
+                                          // lid inner face = Pi board lid-side face
+                                          // + spacer length + boss pad
 pod_top_z = pod_lid_in_z + pod_lid_t;    // pod closed face
 // Port cutouts. Positions from the official mechanical drawing RP-001185-MD-1
 // (long edge, from the left board edge): USB-C = 3.5 (edge->hole) + 7.7 = 11.2;
