@@ -15,7 +15,6 @@ Parametric OpenSCAD reproduction of a Printables case (model 768496) for a Raspb
 3. **No magic numbers.** Every dimension derives from a named variable in the shared parameter block, with a comment stating how it was measured. Never inline a number.
 4. **Never invent dimensions.** Every number comes from the source 3MF, the official hardware docs (Pi 4B datasheet RP-008341-DS-1, Figure 1; Freenove tutorial PDF), or the user's calipers. If a dimension can't be measured confidently from the mesh, STOP and ask. Nothing gets printed against a guessed number.
 5. **Respect the source license.** The downloaded 3MF lives in `reference/` (gitignored) and is third-party. The derived `case.scad` stays private unless the Printables license clearly permits remix publication; that is the user's decision, not yours.
-6. **Deferred scope:** no rear pod, no fan, no heat-set inserts. The pod design in `docs/SPEC.md` §8 is out of scope until the user explicitly revives it.
 
 ## Workflow
 

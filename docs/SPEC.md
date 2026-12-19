@@ -6,10 +6,10 @@ This document is the full brief to hand to a coding agent (Vibe CLI / VS Code / 
 
 **Reproduce, don't redesign.** The case is [wookiearocket's 2-piece case for the Freenove FNK0078 + Pi 4B](https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model) (Printables model 768496, the "Touchscreen Case - Revised" variant), rebuilt as self-contained parametric OpenSCAD with exactly two modifications:
 
-1. **The front bezel clips onto the back plate.** The original joins the two covers with 4 × M2.5 × 20 screws; that joint, its bosses and any insert features are removed and replaced by printed snap clips.
+1. **The front bezel clips onto the back plate.** The original joins the two covers with 4 × M2.5 × 20 screws; that joint, its bosses and any insert features are removed and replaced by printed snap clips. The author's own description invites this remix ("the design could be remixed for the covers to snap together instead of requiring the M2.5 x 20mm fasteners").
 2. **The back plate's Pi cutout stays exactly as it is** in the revised model. Do not resize, center or "improve" it.
 
-Everything else reproduces the original geometry faithfully. There is **no rear pod and no fan** in this phase; the earlier pod design is preserved in §8 for possible later revival. The author's own description invites this remix ("the design could be remixed for the covers to snap together instead of requiring the M2.5 x 20mm fasteners").
+Everything else reproduces the original geometry faithfully. A rear pod for the Pi **is** part of this build ; its design is specified in §8.
 
 **Implementation is self-contained parametric OpenSCAD** (no YAPP/BOSL/MCAD dependencies), with the original 3MF imported as a reference mesh for overlay verification.
 
@@ -37,15 +37,17 @@ Everything else reproduces the original geometry faithfully. There is **no rear 
 
 ## 2. Design decisions
 
-| Topic | Decision |
-|---|---|
-| Reproduction principle | Outer envelope, wall thicknesses, screen pocket, port cutouts and above all the back-plate Pi cutout are reproduced to the original geometry. Measured dimensions become named parameters, annotated with how they were measured. Target: key dimensions within ±0.2 mm of the source mesh |
-| Measurement discipline | Every number comes from the 3MF (parsed mesh) or the official hardware drawings. If a dimension cannot be measured confidently from the mesh (hidden faces, ambiguous features), STOP and ask the user for calipers. Never guess |
+| Topic                                     | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reproduction principle                    | Outer envelope, wall thicknesses, screen pocket, port cutouts and above all the back-plate Pi cutout are reproduced to the original geometry. Measured dimensions become named parameters, annotated with how they were measured. Target: key dimensions within ±0.2 mm of the source mesh                                                                                                                                                                                                                                                                |
+| Measurement discipline                    | Every number comes from the 3MF (parsed mesh) or the official hardware drawings. If a dimension cannot be measured confidently from the mesh (hidden faces, ambiguous features), STOP and ask the user for calipers. Never guess                                                                                                                                                                                                                                                                                                                          |
 | Front → back joint (the one modification) | The 4 × M2.5 × 20 corner fasteners, their bosses/holes and any insert features are removed. Replaced by **printed clips**: bezel skirt wraps the back-plate edge; 4 cantilever clip arms (edge midpoints) snap into rectangular slots cut in the back-plate edge. Arm thickness 1.0–1.2 mm, hook engagement 0.8–1.0 mm, chamfered lead-in on both parts, 0.15–0.2 mm running clearance, one pry notch at a corner. Clip arms printed vertical (perpendicular to the bed) so layer lines are not stressed in bending. Outer silhouette otherwise unchanged |
-| Back-plate Pi cutout | Kept exactly as the revised model: right frame ~2 mm narrower, cutout bottom ~5 mm higher than the first version. Measure from the mesh; do not alter |
-| Heatsink compatibility | The original is designed around the Geekworm P165-B (11 mm). Reproducing the geometry keeps that compatibility; no changes |
-| Retained hardware | Screen and Pi keep the original model's screw plan (the 4 kit standoffs plus the M2.5 × 15 / M2.5 × 10 screws; confirm each screw's role from the measured geometry). Only the front-to-back joint hardware disappears |
-| Print | Bezels face down, clip arms vertical; back plate in its original print orientation; walls as the original; no supports; PLA or PETG |
+| Back-plate Pi cutout                      | Kept exactly as the revised model: right frame ~2 mm narrower, cutout bottom ~5 mm higher than the first version. Measure from the mesh; do not alter                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Heatsink compatibility                    | The original is designed around the Geekworm P165-B (11 mm). Reproducing the geometry keeps that compatibility; no changes                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Retained hardware                         | Screen and Pi keep the original model's screw plan (the 4 kit standoffs plus the M2.5 × 15 / M2.5 × 10 screws; confirm each screw's role from the measured geometry). Only the front-to-back joint hardware disappears                                                                                                                                                                                                                                                                                                                                    |
+| Print                                     | Bezels face down, clip arms vertical; back plate in its original print orientation; walls as the original; no supports; PLA or PETG                                                                                                                                                                                                                                                                                                                                                                                                                       |
+
+Implemented clip values (all in the `case.scad` parameter block): cantilever arm 1.1 mm thick x 6 mm wide, hook engagement 0.9 mm (deflects 0.675 mm < 1 mm to snap), 0.175 mm running clearance per side, 45 deg lead-ins (hook 0.45 mm, slot 0.5 mm), slots 10 mm wide through the 1.6 mm tongue with 1.5 / 1.1 mm wall left below/above, arm side reliefs 0.8 mm wide with 0.45 mm attachment at the top, one pry notch at a skirt corner (6 x 11 mm, 1.1 mm deep blind recess on the inner wall face, end chamfered 10 deg from vertical). The bezel skirt wraps the back-plate tongue; arms at the 4 edge midpoints snap into the slots.
 
 ## 3. Parametric structure (self-contained OpenSCAD)
 
@@ -152,6 +154,36 @@ rpi4-freenove-case/
 
 With the spec committed, the initial agent message collapses to: "Read `docs/SPEC.md` and implement it; verify per its workflow section."
 
-## 8. Deferred design: rear pod with NF-A4x10 5V fan (out of scope for now)
+## 8. Rear pod (implemented in `pod()`)
 
-Preserved for possible later revival as a bolt-on rear module, not part of this build: a flat-back pod holding the Pi on 21 mm printed spacers (top-down sum: NF-A4x10 frame 11 mm + stick-on heatsink ≤ 7 mm + ≥ 3 mm airflow gap), fan mounted inside flush on the inner back wall, centered over the SoC (measured, ±3 mm tolerance), Ø38 intake cutout without a grid, exhaust ≥ 1.2 × inlet area, joined by 4 × M2.5 × 30 SHCS through the spacers and the Pi's holes into the kit standoffs' threads; fan held by the Noctua-included NA-AV3 silicone mounts through Ø3.2 holes on the 32 × 32 pattern; all hardware M2.5, no heat-set inserts. Revive only on explicit request; until then do not add pod geometry to the build.
+An open box slipped over the Pi from behind the back plate (the face toward the
+back plate is open; the rim rests on the back plate's outer face). An earlier
+sketch (flat-back pod on 21 mm printed spacers with an NF-A4x10 fan, M2.5 x 30
+screws into the kit standoffs) is superseded by the design below.
+
+- Footprint 100 x 63 x 26 mm (2 mm walls/lid, corner radius `pod_r`), body offset
+  `pod_off_x = -4` mm in x from the Pi fixing-hole grid (toward the no-port short
+  edge); port cutouts and lid holes stay on the Pi frame. Print back-down (lid on
+  the bed, rim up), no supports.
+- Fixing: 4 x M2.5 hex spacers between the Pi solder side and the lid inner face,
+  height `spacer_h = 6` mm — chosen from the available 6/8/10/12/15/20 mm as the
+  smallest that clears the Pi solder side (~2.5 mm) with margin. Screw plan:
+  M2.5 through each lid hole into one spacer end, M2.5 through each Pi hole into
+  the other end. No inserts, no other mounting points.
+- Lid screw holes match the backplate boss holes exactly: Ø2.898 through
+  (`boss_hole_d`) + Ø5.498 counterbore (`boss_cbore_d`), 2.5 mm deep from the
+  outer face so M2.5 heads sit flush; the lid stays 2 mm and each hole gets a
+  Ø8.889 x 1 mm boss pad on the INNER face. Holes at the Pi's mounting holes:
+  3.5 / 61.5 mm from the left board edge, 3.5 / 52.5 mm from the bottom edge
+  (58 x 49 grid, asymmetric along the 85 mm axis, per RP-001185-MD-1).
+- Port cutouts, open at the rim (the pod slides over the Pi), at the Pi 4B port
+  positions per RP-001185-MD-1: long (-y) wall USB-C / micro-HDMI x2 / AV jack at
+  11.2 / 26.0 / 39.5 / 54.0 mm from the left board edge; short (+x) wall
+  USB2 / USB3 / Ethernet at 9.0 / 27.0 / 45.75 mm from the shared corner edge.
+  Slot heights from the drawing's Z values: 8 mm on the long edge (max port
+  Z = 6.0 + clearance), 18 mm on the short edge (USB stacks Z = 16.0 + clearance).
+  `port_fill_webs` toggles the webs between port slots. No GPIO cutout.
+- Venting option `pod_vent` (Malolo's screw-less Pi 4 case config, Printables
+  4074): 40 mm fan hole centered in the lid (Ø38 opening + 4 x Ø4 holes on the
+  32 mm grid) plus 45° slanted slot rows on the port-free walls (-x and +y) and
+  one centered row above the ports on the -y wall; the +x port wall stays plain.

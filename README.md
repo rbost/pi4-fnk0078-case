@@ -1,29 +1,38 @@
-# rpi4-freenove-case — parametric reproduction of Printables 768496 with a clip-on bezel
+# rpi4-freenove-case — snap-together case for the Freenove FNK0078 7" touchscreen + Raspberry Pi 4B
 
-Raspberry Pi 4B + Freenove FNK0078 7" DSI touchscreen case. All geometry lives in
-`src/case.scad` (self-contained, OpenSCAD, no external libraries), rebuilt
-from the source 3MF of (wookiearocket's Printables model)[https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model].
-As such, this model has to be considered as a remix.
+This project started as a parametric OpenSCAD remake of
+[wookiearocket's Printables model 768496](https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model)
+("Touchscreen Case - Revised"): the same two-piece case for the Freenove FNK0078
+7" DSI touchscreen and a Raspberry Pi 4B, rebuilt from the source 3MF as a
+single self-contained `src/case.scad` (no external libraries), with every
+dimension measured from the mesh or the official hardware drawings and kept as a
+named, commented parameter.
 
-The **only** functional change vs. the source: the front bezel
-clips onto the back plate with 4 printed snap clips instead of 4 × M2.5 × 20 screws.
-The back-plate Pi cutout and everything else are reproduced as measured.
-Vs. the source model, the sloped exterior edges are removed: the bezel's outer
-perimeter is square (the edge chamfers are a parameter, `edge_cham`/`top_cham`),
-and the back plate's side walls are one vertical section from rim to back face —
-the 45° exterior taper and inner draft are gone, so the side walls meet the back
-plate at a sharp 90° (optional `b_face_cham` edge break at the back face).
+The **only** functional change vs. the source: the front bezel **clips** onto the
+back plate with printed snap clips instead of 4 × M2.5 × 20 screws (joint design
+and dimensions: `docs/SPEC.md` §2). Vs. the source model, the sloped exterior edges are
+removed (bezel edge chamfers are a parameter, `edge_cham`/`top_cham`; the back
+plate's side walls are one vertical section meeting the back face at 90°, with an
+optional `b_face_cham` edge break). The back-plate Pi cutout and everything else
+are reproduced as measured.
+
+On top of that, the repo adds a **rear pod** for the Pi (`pod()`): an open box
+behind the back plate, fixed to the Pi with M2.5 hex spacers, with port cutouts
+and optional venting / 40 mm fan hole.
 
 
 ## Files
 
-```
-src/case.scad    single source of truth: parameter block + front(), backPlate(), coupon(), pod(), debug mode
-stl/front.stl    bezel, print face-down
-stl/backplate.stl back plate, print outer-face-down
-stl/coupon.stl   fit-test coupon (one clip joint, ~15 min print) — print this first
-stl/pod.stl      rear pod for the Pi, print base-down
-```
+- `src/case.scad` — the single source of truth: user-tweakable parameters at the
+  top, then the measured source-model parameters and the modules `front()`,
+  `backPlate()`, `coupon()`, `pod()`. Export one part at a time with
+  `-D part=...` (see Build / export below).
+- `stl/front.stl` — front bezel; print **face-down** so the clip arms print vertical.
+- `stl/backplate.stl` — back plate; print **outer-face-down** (its original orientation).
+- `stl/coupon.stl` — fit-test coupon (one clip joint, ~15 min print); print this
+  first to validate the snap fit before the full parts.
+- `stl/pod.stl` — rear pod for the Pi; print **back-down** (lid on the bed, rim up).
+- `docs/SPEC.md` — the original design spec this reproduction follows.
 
 ## Build / export
 
@@ -32,35 +41,27 @@ openscad -o stl/front.stl      --render -D 'part="front"'     src/case.scad
 openscad -o stl/backplate.stl --render -D 'part="backplate"' src/case.scad
 openscad -o stl/coupon.stl    --render -D 'part="coupon"'    src/case.scad
 openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
-# overlay against the source mesh:
-openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
 ```
 
 ## Print settings
 
-- PLA or PETG, 0.2 mm layers, 3 walls / 3 top-bottom layers, 15-25% infill, no supports.
+- PLA or PETG, 0.2 mm layers, 3 walls / 3 top-bottom layers, 15-25% infill, organic supports.
 - **Bezel face-down** (clip arms print vertical, so layer lines are not stressed
   in bending). Back plate outer-face-down (its original print orientation).
-  Pod rim-down, open face on the bed (walls vertical, no supports).
+  Pod back-down, lid on the bed, rim up (walls vertical, no supports).
 - Print `stl/coupon.stl` first: it must snap in with firm finger pressure, hold
   solid, and release with a tool through the pry notch without stress whitening.
 
 ## Assembly order
 
-1. Screen (FNK0078) into the bezel, display side out, against the face-plate lip.
-2. 4 × M2.5 standoffs (FNK0078 kit) onto the 4 bosses in the back plate
+1. 4 × M2.5 standoffs (FNK0078 kit) onto the 4 bosses in the back plate
    (hex end into the Ø5.5 counterbores from the back-plate outer side).
-3. Pi 4B onto the standoffs (component side toward the screen; DSI ribbon between
+2. Pi 4B onto the standoffs (component side toward the screen; DSI ribbon between
    them), fixed with 4 × M2.5 × 10 from the Pi side.
-4. 4 × M2.5 × 15 screws through the screen's back holes into the standoffs.
-   (Roles confirmed from the measured boss geometry: bosses Ø8.889 with Ø2.9
-   through-holes and Ø5.5 counterbores on a 155 × 92.5 grid.)
-5. Clip the bezel onto the back plate: skirt wraps the back-plate tongue; the 4
-   cantilever arms at the edge midpoints snap into the slots. Release them by
-   levering the bezel outward with a tool in the pry notch — a blind recess on
-   the INNER face of the skirt wall at one corner (radially inwards, not through
-   to the outer face), open at the top edge.
-6. Fit the rear pod OVER the Pi from behind the back plate: the pod is an open
+3. 4 × M2.5 × 15 screws through the screen's back holes into the standoffs.
+4. Snap the bezel onto the back plate (joint design: `docs/SPEC.md` §2); release
+   with a tool in the pry notch at one skirt corner.
+5. Fit the rear pod OVER the Pi from behind the back plate: the pod is an open
    box (face toward the back plate removed), rim resting on the back plate's
    outer face around the cutout. 4 × M2.5 hex spacers between the pod lid and
    the Pi's mounting holes (58 × 49 mm grid, centered on the cutout). One M2.5
@@ -86,50 +87,13 @@ openscad -o debug.png -D 'debug=true' --imgsize=1400,1000 src/case.scad
 - DSI ribbon cable (FNK0078 kit)
 - **No** M2.5 × 20 screws, no heat-set inserts — the front-to-back joint is printed clips
 
-## Rear pod (`pod()` in `case.scad`)
-
-Open box 100 × 63 × 26 mm, body shifted −4 mm in x (toward the no-port short
-edge) relative to the Pi fixing holes (port cutouts and lid holes stay on the
-Pi frame): the face toward
-the back plate is removed, the rim rests on the back plate's outer face, closed 2 mm
-lid outermost; 2 mm walls. Interior holds the whole Pi (85 × 56 × 17 mm, component
-side toward the back plate) standing on the 6 mm spacers between the Pi solder side
-and the lid. 4 screw holes in the lid at the Pi's mounting holes — 3.5 / 61.5 mm
-from the left board edge, 3.5 / 52.5 mm from the bottom edge (the 58 × 49 grid is
-asymmetric along the 85 mm axis, per RP-001185-MD-1) — exactly like the backplate
-boss holes: Ø2.898 through with a Ø5.498 counterbore, 2.5 mm deep, so the M2.5
-screw heads sit flush with the flat outer face; the lid stays 2 mm thick and each
-hole gets a local Ø8.889 × 1 mm boss pad on the INNER face to seat the counterbore
-(the 6 mm spacer stands between the Pi solder side and the lid inner face);
-port cutouts open at the rim (no bottom bar, the pod slides over the Pi) at the Pi
-4B port positions per RP-001185-MD-1: USB-C, 2 × micro-HDMI, AV jack in the long
-(−y) wall at 11.2 / 26.0 / 39.5 / 54.0 mm from the board edge; Ethernet + 2 × USB-A
-stacks in the adjacent short (+x) wall at 45.75 / 27.0 / 9.0 mm from the shared
-corner edge. No GPIO cutout. Print rim-down (open face on the bed), no supports.
-
-### Pod venting option (Malolo's screw-less Pi 4 case config — Printables 4074)
-
-Single toggle `pod_vent = false|true`. When true: plain top (lid) with a 40 mm
-fan hole centered (`fan_open_d` Ø38 + 4 × Ø4.0 on the 32 mm `fan_grid`), and
-45° slanted slots on the two sides WITHOUT ports (the −x wall and the +y /
-GPIO-side wall) — 2 × 12 mm rounded slots (`vent_slot_w/l`, slant `vent_slant`,
-grid `vent_slot_pitch`/`vent_slot_z0`; the short −x wall gets `vent_short_cols`
-columns centered on the wall, and the long −y (port) wall gets one centered row
-of `vent_long_cols` slots above the port cutouts (`vent_long_row`); the +x port
-wall stays plain.
-
-Export e.g. `openscad -o stl/pod.stl -D 'part="pod"' -D 'pod_vent=true' src/case.scad`.
-
-## Clip joint parameters (all in the `case.scad` parameter block)
-
-Arm 1.1 mm thick × 6 mm wide, hook engagement 0.9 mm, hook deflects 0.675 mm (< 1 mm)
-to snap, 0.175 mm running clearance per side, 45° lead-ins on arm hook and slot,
-one pry notch at a skirt corner. Slots are 10 mm wide through the 1.6 mm tongue.
-
 ## License
 
 - **Source code (`src/case.scad`)**: GPL-3.0-or-later (see `LICENSE`).
 - **Exported STLs (`stl/`)**: derivatives of the source model —
   [Printables model 768496](https://www.printables.com/model/768496-case-for-freenove-fnk0078-7-touchscreen-wpi4-model)
   by wookiearocket, licensed **CC BY-NC 4.0** (remixing allowed) — so the STLs are
-  published under CC BY-SA 4.0 with attribution to the original author.
+  published under CC BY-NC 4.0 with attribution to the original author.
+- Note: the source model's CC BY-NC 4.0 is **non-commercial** — the case design
+  and any derivatives of it (including the STLs) may not be used commercially.
+  The GPL-3.0 code license does not add or remove that restriction on the design.
