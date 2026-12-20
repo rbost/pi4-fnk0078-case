@@ -287,6 +287,10 @@ foot_backrest_h  = foot_backrest_top + (boss_y[1] + env_h/2);
 foot_gap         = 0.0;   // lift of the front leg's top edge above the case bottom
                           // plane (perp. to the case bottom). 0 = the leg top touches
                           // the case bottom exactly; >0 would penetrate the case edge
+foot_hole_dy     = 1.5;   // screw hole offset in FLIPPED mode only (caliper on the
+                          // printed back plate: on the +y boss row the hole sits
+                          // 1.5 mm higher). Normal mode: 0. The y-mirror flips the
+                          // sign, so the same variable is reused with negated sign.
 
 module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coords
     edge_y  = -env_h/2;               // case bottom edge
@@ -294,6 +298,7 @@ module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coo
     case_d  = b_face_z - front_z;     // case depth at the bottom edge
     mid_z   = b_face_z - case_d/2;    // bottom runs under the case to half its depth
     backrest_top = edge_y + foot_backrest_h;   // edge-relative, see foot_backrest_h
+    hole_dy = stand_flip ? foot_hole_dy : 0;   // flip-only hole offset (mirror flips sign)
     translate([fx, 0, 0]) difference() {
         union() {
             // front leg: platform under the case's bottom, a parallelogram of
@@ -338,7 +343,7 @@ module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coo
         // the counterbore diameter, so the screw can be tightened through
         // the back leg with a driver.
         translate([0, edge_y, b_face_z]) rotate([stand_tilt, 0, 0])
-            translate([0, -edge_y, -b_face_z]) translate([0, fy, b_face_z - 1]) {
+            translate([0, -edge_y, -b_face_z]) translate([0, fy + hole_dy, b_face_z - 1]) {
                 cylinder(d = boss_hole_d, h = foot_backrest_t + 2);
                 translate([0, 0, foot_backrest_t + 1 - foot_cbore_depth])
                     cylinder(d = foot_cbore_d, h = foot_cbore_depth + 1);
