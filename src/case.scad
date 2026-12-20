@@ -466,6 +466,15 @@ module ventSlot(slant) {
 // bar) so the pod slides on top of the Pi.
 // ---------------------------------------------------------------------------
 module pod() {
+    // The Pi is seen from its solder side through the pod, so its mounting-hole
+    // grid is x-mirrored vs the component-side drawing: rotate the pod 180 deg
+    // about the Pi board center (pod_cx, pod_cy) — a pure rotation + translation,
+    // no reshape — so the port cutouts face the Pi's port edges and the lid
+    // screw holes land on the Pi's mounting holes.
+    translate([pod_cx, pod_cy, 0]) rotate([0, 0, 180]) translate([-pod_cx, -pod_cy, 0])
+        podBody();
+}
+module podBody() {
     difference() {
         union() {
             translate([pod_cx + pod_off_x, pod_cy, 0]) {
@@ -562,5 +571,9 @@ if (part == "front") {
 } else if (part == "pod") {
     translate([0, 0, pod_top_z]) mirror([0, 0, 1]) pod();  // back (lid) down on the bed, rim up
 } else if (part == "assembly") {
-    front(); backPlate(); pod();   // assembled design coordinates — preview/render only
+    translate([0, 0, -asm_dz]) front();  // seat the bezel on the back plate:
+                                          // clip arms align with the slots and the
+                                          // skirt top lands on the plate underside
+    backPlate();
+//    pod();   // assembled coordinates — preview/render only
 }
