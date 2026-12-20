@@ -32,7 +32,8 @@ Parametric OpenSCAD reproduction of a Printables case (model 768496) for a Raspb
 
 ## Repo hygiene
 
-- `reference/` (downloaded third-party model), render PNGs and caches are git-ignored. STLs in `stl/` are re-exported and committed whenever the geometry changes.
+- `reference/` (downloaded reference documents and third-party model), render PNGs, caches and `tmp/` are git-ignored. STLs in `stl/` are re-exported and committed whenever the geometry changes.
+- Temporary files (temporary outputs, scripts, images, etc) go in `tmp/` at the repo root — create the directory if it does not exist. Never put temporary files outside the workdir.
 - Do not edit `docs/SPEC.md` to match geometry you already wrote; spec changes are design decisions — propose them to the user instead.
 - Keep `README.md` (print settings, hardware list, assembly order) in sync with the geometry.
 

@@ -1,8 +1,10 @@
-# downloaded third-party source model (Printables 768496) — never commit
+# downloaded third-party source model (Printables 768496) - never commit
 reference/
 # render previews and caches
 *.png
 *.cache
+# temporary files (downloaded reference docs, research scratch) - never commit
+tmp/
 # scratch measurement scripts live under reference/ (ignored)
 
 
