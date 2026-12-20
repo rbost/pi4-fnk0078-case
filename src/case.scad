@@ -27,6 +27,7 @@ wall_t = 1.60;   // skirt/wall thickness — outer 94.24 minus inner 92.64 half-
 // USER PARAMETERS — the ones meant to be tweaked from the OpenSCAD interface
 // ---------------------------------------------------------------------------
 part = "front";      // export selector: "front" | "backplate" | "coupon" | "pod"
+                     // "stand" = single foot (print one to test the fit)
                      // "assembly" = preview of all parts in assembled position (not print-ready)
 
 env_r = 12.70;       // outer corner radius of the case (0 = square corners)
@@ -253,6 +254,82 @@ vent_long_cols = 9;      // slot columns on the long (-y) wall, centered on it
 vent_long_row = 8.0;     // z offset of the single slot row on the long (-y) wall
                          // above the port cutouts; 8.0 puts it at the same height
                          // as the TOP slot row on the -x/+y side walls
+
+// ---------------------------------------------------------------------------
+// FEET (additional part, not in the source model): feet on the two bottom
+// back-plate bosses (the screen standoffs). The case stands on its bottom
+// edge, tilted back. Each foot has two parts: a VERTICAL PART parallel to
+// the backplate's back (carrying the screw), and a horizontal bottom that
+// runs under the case to half its depth and extends into a BACK LEG behind
+// the case, flat on the support surface — it holds the case's weight. The
+// back plate is sandwiched between the screen's standoff and the foot; the
+// screw comes from the foot side into the standoff's rear thread.
+// ---------------------------------------------------------------------------
+foot_cbore_d     = boss_cbore_d;   // screw-head counterbore in the backrest
+foot_cbore_depth = 2.5;            // M2.5 SHCS head height
+foot_side        = 3.0;   // material on each side of the holding screw
+foot_w           = foot_cbore_d + 2*foot_side;  // foot width along the case edge
+foot_base_t      = 5.0;   // horizontal bottom thickness = gap above the surface
+foot_back_leg    = 30.0;  // back leg length behind the case, lies on the surface
+foot_backrest_t       = 4.0;   // backrest thickness against the back-plate outer face
+foot_backrest_top     = 8.0;   // backrest extends this far above the boss center
+stand_tilt       = 30.0;  // tilt of the backrest from the vertical plane
+                          // (deg) — the case leans back on it at this angle
+foot_gap         = 1.0;   // lift of the front leg's top edge above the case bottom
+                          // (perpendicular to the case bottom; closed a 1 mm gap
+                          // measured on the test print)
+
+module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coords
+    edge_y  = -env_h/2;               // case bottom edge
+    front_z = f_face_z - asm_dz;      // bezel face plane in assembled position
+    case_d  = b_face_z - front_z;     // case depth at the bottom edge
+    mid_z   = b_face_z - case_d/2;    // bottom runs under the case to half its depth
+    backrest_top = fy + foot_backrest_top;
+    translate([fx, 0, 0]) difference() {
+        union() {
+            // front leg: platform under the case's bottom. Back edge is the
+            // back leg's full front face (entirely attached), top edge is the
+            // tilted case's bottom surface, and the FRONT EDGE is parallel to
+            // the case's back (tilted stand_tilt from vertical)
+            dzf  = b_face_z - mid_z;              // front leg horizontal length
+            rise = dzf * tan(stand_tilt);         // top edge rise at the front
+            gs   = foot_gap * sin(stand_tilt);    // gap lift along the case-back
+            gc   = foot_gap * cos(stand_tilt);    // direction (perp. to case bottom)
+            translate([foot_w/2, 0, 0]) rotate([0, -90, 0])
+                linear_extrude(foot_w) polygon([
+                    [b_face_z, edge_y - foot_base_t],                          // bottom-back
+                    [b_face_z + gs, edge_y + gc],                              // top-back
+                    [mid_z + gs,    edge_y + rise + gc],                       // top-front
+                    [mid_z - foot_base_t*sin(stand_tilt),
+                     edge_y + rise - foot_base_t*cos(stand_tilt)],             // bottom-front
+                ]);
+            // back leg: flat on the support surface behind the case
+            translate([-foot_w/2, edge_y - foot_base_t, b_face_z])
+                cube([foot_w, foot_base_t, foot_backrest_t + foot_back_leg]);
+            // backrest, tilted back by stand_tilt about the bottom edge
+            // axis (the case leans on it at that angle)
+            translate([0, edge_y, b_face_z]) rotate([stand_tilt, 0, 0])
+                translate([0, -edge_y, -b_face_z])
+                    translate([-foot_w/2, edge_y, b_face_z])
+                        cube([foot_w, backrest_top - edge_y, foot_backrest_t]);
+        }
+        // screw hole through the backrest into the standoff's rear
+        // thread, head counterbored on its outer face (rotates with the part).
+        // Past the backrest, the hole continues through the back leg at
+        // the counterbore diameter, so the screw can be tightened through
+        // the back leg with a driver.
+        translate([0, edge_y, b_face_z]) rotate([stand_tilt, 0, 0])
+            translate([0, -edge_y, -b_face_z]) translate([0, fy, b_face_z - 1]) {
+                cylinder(d = boss_hole_d, h = foot_backrest_t + 2);
+                translate([0, 0, foot_backrest_t + 1 - foot_cbore_depth])
+                    cylinder(d = foot_cbore_d, h = foot_cbore_depth + 1);
+                translate([0, 0, foot_backrest_t - 0.5])
+                    cylinder(d = foot_cbore_d, h = foot_back_leg + 3);
+            }
+    }
+}
+// foot locations: the two bottom back-plate bosses
+foot_pos = [for (bx = boss_x) [bx, boss_y[1]]];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -570,10 +647,21 @@ if (part == "front") {
     coupon();
 } else if (part == "pod") {
     translate([0, 0, pod_top_z]) mirror([0, 0, 1]) pod();  // back (lid) down on the bed, rim up
+} else if (part == "stand") {
+    // single foot, print flat: base on the bed (print a pair for the case)
+    translate([0, 0, env_h/2 + foot_base_t]) rotate([90, 0, 0])
+        foot(foot_pos[0][0], foot_pos[0][1]);
 } else if (part == "assembly") {
     translate([0, 0, -asm_dz]) front();  // seat the bezel on the back plate:
-                                          // clip arms align with the slots and the
-                                          // skirt top lands on the plate underside
+                                          // clip arms align with the slots
     backPlate();
-    pod();   // assembled coordinates — preview/render only
+    pod();
+    // feet shown against the upright case: counter-rotate each foot by
+    // -stand_tilt about the bottom edge axis, so its backrest is
+    // parallel to the case's back and the screw axis lands on the boss
+    translate([0, -env_h/2, b_face_z]) rotate([-stand_tilt, 0, 0])
+        translate([0, env_h/2, -b_face_z]) {
+            foot(foot_pos[0][0], foot_pos[0][1]);   // preview only
+            foot(foot_pos[1][0], foot_pos[1][1]);
+        }
 }

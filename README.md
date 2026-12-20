@@ -34,6 +34,8 @@ coding assistant).
 - `stl/coupon.stl` — fit-test coupon (one clip joint, ~15 min print); print this
   first to validate the snap fit before the full parts.
 - `stl/pod.stl` — rear pod for the Pi; print **back-down** (lid on the bed, rim up).
+- `stl/stand.stl` — one stand foot for a bottom back-plate boss; print it
+  twice, flat (base on the bed). Design details: `docs/SPEC.md` §9.
 - `docs/SPEC.md` — the original design spec this reproduction follows.
 
 ## Build / export
@@ -45,6 +47,7 @@ openscad -o stl/front.stl      --render -D 'part="front"'     src/case.scad
 openscad -o stl/backplate.stl --render -D 'part="backplate"' src/case.scad
 openscad -o stl/coupon.stl    --render -D 'part="coupon"'    src/case.scad
 openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
+openscad -o stl/stand.stl     --render -D 'part="stand"'     src/case.scad   # print twice
 ```
 
 For a preview render of all parts assembled (not print-ready), use
@@ -56,7 +59,7 @@ The main parameters live in the `USER PARAMETERS` block at the top of
 
 | Parameter                                | Default           | Meaning                                                                                    |
 | ---------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------ |
-| `part`                                   | `"front"`         | export selector: `"front"`, `"backplate"`, `"coupon"`, `"pod"`, `"assembly"` (preview only) |
+| `part`                                   | `"front"`         | export selector: `"front"`, `"backplate"`, `"coupon"`, `"pod"`, `"stand"` (single foot — print twice), `"assembly"` (preview only) |
 | `env_r`                                  | `12.70`           | outer corner radius of the case (`0` = square corners)                                     |
 | `edge_cham`                              | `0.6`             | bezel face-edge 45° chamfer                                                                |
 | `top_cham`                               | `0.6`             | bezel skirt-rim 45° chamfer                                                                |
@@ -119,6 +122,8 @@ assembled preview render).
 - Heatsinks (beware of the clearance if you are using a fan)
 - A 40 mm 5V fan
 - **No heat-set inserts** — the front-to-back joint is printed clips
+- Feet: 2 × M2.5 × 12 screws from the foot side into the rear thread of the two
+  bottom screen standoffs (the back plate is sandwiched between standoff and foot)
 
 ## License
 

@@ -191,3 +191,38 @@ screws into the kit standoffs) is superseded by the design below.
   4074): 40 mm fan hole centered in the lid (Ø38 opening + 4 x Ø4 holes on the
   32 mm grid) plus 45° slanted slot rows on the port-free walls (-x and +y) and
   one centered row above the ports on the -y wall; the +x port wall stays plain.
+
+## 9. Stand feet (implemented in `foot()`)
+
+Two identical feet, one on each bottom back-plate boss (the screen standoffs
+at x = -78.5 / +76.5, y = -47.75). The case stands on its bottom edge, tilted
+back by `stand_tilt` = 30 deg from the vertical plane. Export one foot with
+`-D part="stand"` and print it twice, flat (base on the bed, legs up). In
+`part="assembly"` the feet are shown counter-rotated by `-stand_tilt` about
+the bottom-edge axis, so their backrests are parallel to the upright
+case's back and the screw axes land on the bosses.
+
+Each foot has three parts:
+
+- **Backrest**, parallel to the back plate's back: thickness
+  `foot_backrest_t` = 4 mm, extends `foot_backrest_top` = 8 mm above the boss center,
+  tilted `stand_tilt` from vertical about the bottom-edge axis. Carries the
+  screw hole (Ø2.898 through, `boss_hole_d`) and the head counterbore
+  (`foot_cbore_d` = Ø5.498 x `foot_cbore_depth` = 2.0 mm) on its outer face.
+- **Front leg**: platform under the case's bottom, running from the case's
+  back face to half the case depth. Its top edge is parallel to the tilted
+  case's bottom (perpendicular to the backrest) and lifted `foot_gap`
+  = 1 mm above it (a 1 mm gap was measured on a test print); its front edge
+  is parallel to the case's back; its back edge is fused to the back leg's
+  full front face.
+- **Back leg**: horizontal, `foot_back_leg` = 30 mm behind the case,
+  `foot_base_t` = 5 mm thick, lying flat on the support surface and holding
+  the case's weight. The counterbore axis continues through it as a Ø5.498
+  hole, so the screw can be tightened through the back leg.
+
+Foot width `foot_w` = `foot_cbore_d` + 2 x `foot_side` (`foot_side` = 3 mm of
+material on each side of the holding screw). Fixing: one M2.5 x 11 screw per
+foot, from the foot side through the backrest and the back-plate boss
+into the standoff's rear thread (the back plate is sandwiched between standoff
+and foot; ~4 mm of thread engagement). Requires the kit standoffs to be
+threaded at their rear end.
