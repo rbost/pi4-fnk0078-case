@@ -1,4 +1,4 @@
-// case.scad — parametric reproduction of Printables model 768496
+// case.scad - parametric reproduction of Printables model 768496
 // ("Touchscreen Case - Revised", Freenove FNK0078 7" DSI screen + Raspberry Pi 4B),
 // with the ONLY functional change: the front bezel clips onto the back plate
 // (printed snap clips) instead of 4 x M2.5 x 20 corner screws.
@@ -21,10 +21,10 @@
 $fa = 2; $fs = 0.25;  // curve resolution for print-quality arcs
 
 // Fixed wall thickness (measured from the source mesh)
-wall_t = 1.60;   // skirt/wall thickness — outer 94.24 minus inner 92.64 half-widths
+wall_t = 1.60;   // skirt/wall thickness - outer 94.24 minus inner 92.64 half-widths
 
 // ---------------------------------------------------------------------------
-// USER PARAMETERS — the ones meant to be tweaked from the OpenSCAD interface
+// USER PARAMETERS - the ones meant to be tweaked from the OpenSCAD interface
 // ---------------------------------------------------------------------------
 part = "front";      // export selector: "front" | "backplate" | "coupon" | "pod"
                      // "stand" = single foot (print one to test the fit)
@@ -40,7 +40,7 @@ b_face_cham = 0.0;   // back-plate back-face edge chamfer (0 = sharp 90 deg)
 pod_r = 3.0;         // pod corner radius (0 = square)
 
 spacer_h = 20.0;     // M2.5 hex spacer LENGTH between the Pi board's lid-side
-                     // face and the pod lid boss pads — choose from
+                     // face and the pod lid boss pads - choose from
                      // 6 / 8 / 10 / 12 / 15 / 20 mm; 20 mm fills the space
 
 pod_vent   = false;  // pod venting: 40 mm fan hole in the lid + slanted slots
@@ -51,38 +51,38 @@ fan_grid   = 32.0;   //   fan corner hole grid
 port_fill_webs = true;  // keep the wall webs between the pod's port cutouts
                         // (false: one continuous slot per port wall)
 
-stand_tilt = 30.0;   // stand tilt from the vertical plane (deg) — the case
+stand_tilt = 30.0;   // stand tilt from the vertical plane (deg) - the case
                      // leans back on the stand backrests at this angle
-stand_flip = false;  // true: stands on the OPPOSITE edge (screen upside down) —
+stand_flip = false;  // true: stands on the OPPOSITE edge (screen upside down) -
                      // feet on the +y bosses, mirrored so the screw holes
                      // still land on the back-plate boss holes
 
 // ---------------------------------------------------------------------------
 // Shared measured parameters
 // ---------------------------------------------------------------------------
-env_w = 188.48;   // envelope x extent — mesh bbox x[-94.24, +94.24] (both objects)
-env_h = 120.98;   // envelope y extent — mesh bbox y[-60.49, +60.49]
-in_w = env_w - 2*wall_t;  // 185.28 — inner loop bbox x[-92.64, 92.64] at mid-height
-in_h = env_h - 2*wall_t;  // 117.78 — inner loop bbox y[-58.89, 58.89]
+env_w = 188.48;   // envelope x extent - mesh bbox x[-94.24, +94.24] (both objects)
+env_h = 120.98;   // envelope y extent - mesh bbox y[-60.49, +60.49]
+in_w = env_w - 2*wall_t;  // 185.28 - inner loop bbox x[-92.64, 92.64] at mid-height
+in_h = env_h - 2*wall_t;  // 117.78 - inner loop bbox y[-58.89, 58.89]
 
 // ---- Front bezel, design z = source local z (face at z = -5.675) -----------
-f_face_z  = -5.675;  // front face plane — mesh z-min / z-histogram extreme
-f_plate_z = -3.325;  // face-plate back — big vertex plane where the skirt starts
-f_skirt_z =  5.675;  // source skirt top — mesh z-max
-aper_w = 158.0;     // screen aperture — section loop bbox x[-79.0, 79.0], z=-4.0..-3.4
+f_face_z  = -5.675;  // front face plane - mesh z-min / z-histogram extreme
+f_plate_z = -3.325;  // face-plate back - big vertex plane where the skirt starts
+f_skirt_z =  5.675;  // source skirt top - mesh z-max
+aper_w = 158.0;     // screen aperture - section loop bbox x[-79.0, 79.0], z=-4.0..-3.4
 aper_h =  90.5;     // aperture bbox y[-45.25, 45.25]; sharp corners
-aper_cham = 1.2;    // 45 deg face lead-in — opening 160.4 x 92.99 at z = f_face_z
-                    // (screen aperture edge, interior feature — kept)
+aper_cham = 1.2;    // 45 deg face lead-in - opening 160.4 x 92.99 at z = f_face_z
+                    // (screen aperture edge, interior feature - kept)
 
 // ---- Back plate, design z = source local z (rim -5.262, outer face +5.262) -
-b_wall_z  = -3.738;  // wall base — z-slices below this show only the 4 rim tabs
+b_wall_z  = -3.738;  // wall base - z-slices below this show only the 4 rim tabs
                      // (source rim at z=-5.262 and 45 deg taper from z=0.26 are
                      // measurement provenance only; the wall is one vertical section)
-b_plate_z =  3.674;  // pocket floor / plate underside — ring closes to solid plate
-b_face_z  =  5.262;  // outer face — mesh z-max; plate 1.588 thick
+b_plate_z =  3.674;  // pocket floor / plate underside - ring closes to solid plate
+b_face_z  =  5.262;  // outer face - mesh z-max; plate 1.588 thick
 // plate outer: source tapered 45 deg from 181.66 x 114.16 (at b_plate_z) down to
 // 178.48 x 110.98 (at b_face_z); the sloped exterior rim is removed vs. the
-// source model — the plate side is vertical at the wall-top size, back face
+// source model - the plate side is vertical at the wall-top size, back face
 // edge is a sharp 90 deg (or a b_face_cham 45 deg chamfer if set).
 
 // ---- Back plate: Pi cutout (reproduced EXACTLY as the revised model) --------
@@ -102,12 +102,12 @@ rib_m_z = 2.5;                                  // z of the mid rib section (loo
 rib_t   = [46.50, 52.04, -20.27, -0.23];       // at rib top z = b_plate_z
 
 // ---- Back plate: 4 screen-standoff bosses (circle loops, z = 0.5..3.67) ---
-boss_x = [ 76.5, -78.5];   // boss centers x — 155.0 grid
-boss_y = [ 44.74, -47.75]; // boss centers y — 92.49 grid; mesh values 43.24/-49.25
+boss_x = [ 76.5, -78.5];   // boss centers x - 155.0 grid
+boss_y = [ 44.74, -47.75]; // boss centers y - 92.49 grid; mesh values 43.24/-49.25
                            // shifted +1.5 in y to re-center on the long axis
                            // (caliper: 3 mm side-to-side hole/edge difference / 2)
 boss_d = 8.889;            // boss OD below flare
-boss_z0 = 0.262;           // boss bottom — first z with boss circles
+boss_z0 = 0.262;           // boss bottom - first z with boss circles
 boss_flare_z = 2.974;      // 45 deg top flare: OD 8.889 -> 10.27 at the plate
 boss_hole_d  = 2.898;      // through hole (M2.5 clearance)
 boss_cbore_d = 5.498;       // counterbore (standoff hex pocket, open at outer face)
@@ -137,11 +137,11 @@ tongue_in_r = tongue_r - wall_t;
 
 asm_dz = 9.413;   // assembly: assembly_z = bezel_z + 5.675 = back_z + 15.088
                   // (source butt joint; back_z = bezel_z - asm_dz)
-skirt_top_z = b_plate_z + asm_dz;   // 13.087 — skirt extended to wrap the tongue;
+skirt_top_z = b_plate_z + asm_dz;   // 13.087 - skirt extended to wrap the tongue;
                   // skirt top lands exactly on the plate underside
 
 slot_w    = 10.0;    // clip slot width along the edge
-slot_margin_bot = 1.5;  // wall left below the slot (rim side) — was 0.5, too thin
+slot_margin_bot = 1.5;  // wall left below the slot (rim side) - was 0.5, too thin
                        // to print; the slot moved away from the rim accordingly
 slot_margin_top = 1.1;  // wall left above the slot (plate side)
 slot_z0   = b_wall_z + slot_margin_bot;   // slot bottom (back local z)
@@ -162,7 +162,7 @@ hook_cham  = 0.45;                // 45 deg lead-in on the hook tip
 hook_inset = 0.3;                 // hook wedge inset from each end of the arm
 pry_w = 6.0; pry_h = 11.0; pry_d = 1.1; pry_cham_angle = 10;  // pry notch at one
                            // skirt corner: blind recess on the INNER face of the wall
-                           // (radial depth pry_d, NOT through — leaves 0.5 mm skin to the
+                           // (radial depth pry_d, NOT through - leaves 0.5 mm skin to the
                            // outer face), open at the top edge and extending pry_h deep
                            // in Z down the wall; end wall chamfered at pry_cham_angle
                            // degrees FROM VERTICAL (run pry_cham) instead of straight.
@@ -175,7 +175,7 @@ pi_w = 85.0; pi_h = 56.0; pi_board_t = 1.4;   // board outline + bare PCB thickn
 
 // ---------------------------------------------------------------------------
 // REAR POD (additional part, not in the source model): open box slipped OVER the Pi 4B from
-// behind the back plate — the face toward the back plate is open, the rim rests
+// behind the back plate - the face toward the back plate is open, the rim rests
 // on the back-plate outer face. Encloses the whole Pi + DSI ribbon.
 // Fixed to the Pi with 4 x M2.5 hex spacers through the Pi's 58 x 49 hole grid
 // (spacers anchored in the pod LID); no inserts, no other mounts.
@@ -183,12 +183,12 @@ pi_w = 85.0; pi_h = 56.0; pi_board_t = 1.4;   // board outline + bare PCB thickn
 // solder side toward the lid; Pi long axis along pod x. Per the official
 // drawing (RP-001185-MD-1): USB-C / micro-HDMI x2 / AV jack are on one LONG
 // edge (pod -y wall), Ethernet / USB3 / USB2 on the adjacent SHORT edge
-// (pod +x wall) — NOT on the opposite long edge.
+// (pod +x wall) - NOT on the opposite long edge.
 // ---------------------------------------------------------------------------
 pod_cx = (pi_main[0] + pi_main[1]) / 2;   // centered on the back-plate Pi cutout
 pod_cy = (pi_main[2] + pi_main[3]) / 2;   // (carries the +1.5 y re-centering)
-pod_w  = 100.0;   // pod outer x — Pi 85 + port overhang + 2 walls; fits the plate
-pod_d  = 63.0;    // pod outer y — Pi 56 + 2 walls; 5 mm narrower than the initial 68 mm
+pod_w  = 100.0;   // pod outer x - Pi 85 + port overhang + 2 walls; fits the plate
+pod_d  = 63.0;    // pod outer y - Pi 56 + 2 walls; 5 mm narrower than the initial 68 mm
 pod_off_x = -4.0; // pod body offset -x (toward the no-port short edge) from the
                   // fixing screw holes / Pi hole grid; port cutouts and lid holes
                   // stay on the Pi frame
@@ -196,7 +196,7 @@ pod_wall  = 2.0;  // side wall thickness
 pod_lid_t = 2.0;  // lid thickness (the closed face, outermost)
 // local boss pads on the INNER face of the lid around the 4 screw holes, giving
 // enough material for the counterbore while keeping the pod's back (outer face)
-// flat — screw heads sit flush with it
+// flat - screw heads sit flush with it
 pod_boss_d = boss_d;       // same OD as the backplate bosses (8.889)
 pod_boss_h = 1.0;          // pad height into the pod interior
 // spacer_h is a USER PARAMETER (top of file); screw plan: M2.5 through each
@@ -205,8 +205,8 @@ hole_grid_x = 58.0; hole_grid_y = 49.0;   // Pi 4B mounting-hole grid, RP-001185
 hole_edge_x = 3.5;   // first hole 3.5 mm from the LEFT board edge (drawing chain
                      // 3.5 | 29 | 29: holes at 3.5 and 61.5 -> grid asymmetric in x)
 hole_edge_y = 3.5;   // holes 3.5 mm from the bottom/top board edges (49 grid)
-// screw holes in the lid: exactly the backplate's boss holes — Ø2.898 through
-// (boss_hole_d) + Ø5.498 counterbore (boss_cbore_d) from the outer face, recess
+// screw holes in the lid: exactly the backplate's boss holes - dia 2.898 through
+// (boss_hole_d) + dia 5.498 counterbore (boss_cbore_d) from the outer face, recess
 // depth = M2.5 SHCS head height so the heads sit flush with the pod's back
 pod_cbore_depth = 2.5;
 rim_clear = 1.0;                          // gap between pod rim and Pi component side
@@ -222,7 +222,7 @@ pod_top_z = pod_lid_in_z + pod_lid_t;    // pod closed face
 // edge, the corner shared with the long edge): USB2 9.0 / USB3 27.0 /
 // Ethernet 45.75. Pi-center coords along the edge: x_local = v - pi_w/2 (long
 // edge), y_local = v - pi_h/2 (short edge). The Pi board edges in pod frame are
-// pi_x0 / pi_y0 below — port positions are from the BOARD edges, not the case.
+// pi_x0 / pi_y0 below - port positions are from the BOARD edges, not the case.
 // The ports protrude a little past the board edge, so the cutouts in the pod
 // wall (outside the board edge) clear them.
 // Format: [v_from_board_edge, cutout_width_along_edge]
@@ -245,7 +245,7 @@ port_z0 = b_face_z;   // cutouts are OPEN AT THE RIM (no bottom bar): the pod
 // short-edge USB stacks Z=16.0 / Ethernet Z=13.5 -> keep those slots tall
 port_h_long  = 6.0 + 2.0;    // max long-edge port height + clearance
 port_h_short = 16.0 + 2.0;   // max short-edge port height + clearance
-// Venting option — Malolo's screw-less Pi 4 case config (Printables 4074):
+// Venting option - Malolo's screw-less Pi 4 case config (Printables 4074):
 // plain top with a 40 mm fan hole; slanted (45 deg) slots on the sides WITHOUT
 // ports (the -x wall and the +y / GPIO-side wall); port walls stay plain.
 // pod_vent / fan_open_d / fan_hole_d / fan_grid are USER PARAMETERS (top of file)
@@ -262,14 +262,14 @@ vent_long_row = 8.0;     // z offset of the single slot row on the long (-y) wal
                          // as the TOP slot row on the -x/+y side walls
 
 // ---------------------------------------------------------------------------
-// FEET (additional part, not in the source model): feet on the two bottom
-// back-plate bosses (the screen standoffs). The case stands on its bottom
-// edge, tilted back. Each foot has two parts: a VERTICAL PART parallel to
-// the backplate's back (carrying the screw), and a horizontal bottom that
-// runs under the case to half its depth and extends into a BACK LEG behind
-// the case, flat on the support surface — it holds the case's weight. The
-// back plate is sandwiched between the screen's standoff and the foot; the
-// screw comes from the foot side into the standoff's rear thread.
+// FEET / STAND (additional part, not in the source model): feet on the two
+// bottom back-plate bosses (the screen standoffs; the +y bosses when
+// stand_flip=true). The case stands on its bottom edge, tilted back. Each
+// foot has three parts: a BACKREST parallel to the backplate's back (carrying
+// the screw), a FRONT LEG under the case's bottom (to half its depth), and a
+// BACK LEG behind the case, flat on the support surface - it holds the case's
+// weight. The back plate is sandwiched between the screen's standoff and the
+// foot; the screw comes from the foot side into the standoff's rear thread.
 // ---------------------------------------------------------------------------
 foot_cbore_d     = boss_cbore_d;   // screw-head counterbore in the backrest
 foot_cbore_depth = 2.5;            // M2.5 SHCS head height
@@ -287,10 +287,9 @@ foot_backrest_h  = foot_backrest_top + (boss_y[1] + env_h/2);
 foot_gap         = 0.0;   // lift of the front leg's top edge above the case bottom
                           // plane (perp. to the case bottom). 0 = the leg top touches
                           // the case bottom exactly; >0 would penetrate the case edge
-foot_hole_dy     = 1.5;   // screw hole offset in FLIPPED mode only (caliper on the
-                          // printed back plate: on the +y boss row the hole sits
-                          // 1.5 mm higher). Normal mode: 0. The y-mirror flips the
-                          // sign, so the same variable is reused with negated sign.
+foot_hole_dy     = 1.5;   // screw hole offset in FLIPPED mode only, 1.5 mm along the
+                          // case edge (direction per caliper on the printed back
+                          // plate; sign handled via the y-mirror). Normal mode: 0.
 
 module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coords
     edge_y  = -env_h/2;               // case bottom edge
@@ -463,7 +462,7 @@ module clipArmGaps() {  // reliefs beside the fin, from arm_z0 to arm_z1 - arm_f
 module backSolid() {
     union() {
         // side wall: single vertical section, rim to plate underside (the section
-        // wrapped by the bezel skirt) — no exterior slope, 90 deg at the back
+        // wrapped by the bezel skirt) - no exterior slope, 90 deg at the back
         ring3(tongue_w, tongue_h, tongue_r, tongue_in_w, tongue_in_h, tongue_in_r,
               b_wall_z, b_plate_z);
         // back plate: vertical side at the same size; edge at the face is a
@@ -496,7 +495,7 @@ module backPlate() {
         backSolid();
         // 4 clip slots through the tongue at the edge midpoints
         for (s = [0:3]) edgePlace(s, tongue_w, tongue_h) clipSlot();
-        // Pi cutout — source outline, re-centered +1.5 in y with the boss grid
+        // Pi cutout - source outline, re-centered +1.5 in y with the boss grid
         // (through the plate only): main rounded rect + lobe
         translate([(pi_main[0]+pi_main[1])/2, (pi_main[2]+pi_main[3])/2, b_plate_z - 1])
             linear_extrude(b_face_z - b_plate_z + 2) union() {
@@ -575,8 +574,8 @@ module ventSlot(slant) {
 module pod() {
     // The Pi is seen from its solder side through the pod, so its mounting-hole
     // grid is x-mirrored vs the component-side drawing: rotate the pod 180 deg
-    // about the Pi board center (pod_cx, pod_cy) — a pure rotation + translation,
-    // no reshape — so the port cutouts face the Pi's port edges and the lid
+    // about the Pi board center (pod_cx, pod_cy) - a pure rotation + translation,
+    // no reshape - so the port cutouts face the Pi's port edges and the lid
     // screw holes land on the Pi's mounting holes.
     translate([pod_cx, pod_cy, 0]) rotate([0, 0, 180]) translate([-pod_cx, -pod_cy, 0])
         podBody();
@@ -596,8 +595,8 @@ module podBody() {
                     cylinder(d = pod_boss_d, h = pod_boss_h);
         }
         // 4 screw holes through lid + boss, at the Pi's mounting holes:
-        // pi_x0 + [3.5, 3.5+58], pi_y0 + [3.5, 3.5+49] from the board edges —
-        // same as the backplate boss holes: Ø2.898 through + Ø5.498 counterbore
+        // pi_x0 + [3.5, 3.5+58], pi_y0 + [3.5, 3.5+49] from the board edges -
+        // same as the backplate boss holes: dia 2.898 through + dia 5.498 counterbore
         // from the OUTER face (flat pod back, flush screw heads)
         for (hx = [hole_edge_x, hole_edge_x + hole_grid_x],
              hy = [hole_edge_y, hole_edge_y + hole_grid_y])

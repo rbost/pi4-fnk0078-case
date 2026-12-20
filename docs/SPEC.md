@@ -230,4 +230,5 @@ material on each side of the holding screw). Fixing: one M2.5 x 11 screw per
 foot, from the foot side through the backrest and the back-plate boss
 into the standoff's rear thread (the back plate is sandwiched between standoff
 and foot; ~4 mm of thread engagement). Requires the kit standoffs to be
-threaded at their rear end.
+threaded at their rear end. In flipped mode the hole gets an extra
+`foot_hole_dy` = 1.5 mm offset along the case edge (caliper-measured).
