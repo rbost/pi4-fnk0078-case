@@ -220,7 +220,7 @@ Each foot has three parts:
   = 1 mm above it (a 1 mm gap was measured on a test print); its front edge
   is parallel to the case's back; its back edge is fused to the back leg's
   full front face.
-- **Back leg**: horizontal, `foot_back_leg` = 30 mm behind the case,
+- **Back leg**: horizontal, `foot_back_leg` = 40 mm behind the case,
   `foot_base_t` = 5 mm thick, lying flat on the support surface and holding
   the case's weight. The counterbore axis continues through it as a Ø5.498
   hole, so the screw can be tightened through the back leg.

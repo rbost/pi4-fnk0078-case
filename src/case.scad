@@ -280,7 +280,7 @@ foot_cbore_depth = 2.5;            // M2.5 SHCS head height
 foot_side        = 3.0;   // material on each side of the holding screw
 foot_w           = foot_cbore_d + 2*foot_side;  // foot width along the case edge
 foot_base_t      = 5.0;   // horizontal bottom thickness = gap above the surface
-foot_back_leg    = 30.0;  // back leg length behind the case, lies on the surface
+foot_back_leg    = 40.0;  // back leg length behind the case, lies on the surface
 foot_backrest_t  = 4.0;   // backrest thickness against the back-plate outer face
 foot_backrest_top = 8.0;  // backrest margin above the boss center
 foot_backrest_h  = foot_backrest_top + (boss_y[1] + env_h/2);
