@@ -69,6 +69,7 @@ The main parameters live in the `USER PARAMETERS` block at the top of
 | `pod_vent`                               | `false`           | pod venting: 40 mm fan hole in the lid + 45° slanted side slots                            |
 | `fan_open_d` / `fan_hole_d` / `fan_grid` | `38` / `4` / `32` | fan blade opening, corner screw holes, hole grid (only with `pod_vent`)                    |
 | `port_fill_webs`                         | `true`            | keep the webs between the pod's port cutouts (`false` = one continuous slot per port wall) |
+| `stand_tilt` / `stand_flip`              | `30` / `false`    | stand lean angle; `stand_flip=true` puts the stands on the opposite edge (screen upside down) |
 
 ### Using the GUI
 

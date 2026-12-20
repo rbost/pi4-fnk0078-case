@@ -202,6 +202,11 @@ back by `stand_tilt` = 30 deg from the vertical plane. Export one foot with
 the bottom-edge axis, so their backrests are parallel to the upright
 case's back and the screw axes land on the bosses.
 
+`stand_flip = true` mounts the stands on the OPPOSITE edge (bosses at
+y = +44.74) for an upside-down screen (the Pi's long-edge ports then face
+down at the back). The feet are mirrored in y, so the screw holes still land
+exactly on the back-plate boss holes.
+
 Each foot has three parts:
 
 - **Backrest**, parallel to the back plate's back: thickness

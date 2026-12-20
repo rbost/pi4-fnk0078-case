@@ -51,6 +51,12 @@ fan_grid   = 32.0;   //   fan corner hole grid
 port_fill_webs = true;  // keep the wall webs between the pod's port cutouts
                         // (false: one continuous slot per port wall)
 
+stand_tilt = 30.0;   // stand tilt from the vertical plane (deg) — the case
+                     // leans back on the stand backrests at this angle
+stand_flip = false;  // true: stands on the OPPOSITE edge (screen upside down) —
+                     // feet on the +y bosses, mirrored so the screw holes
+                     // still land on the back-plate boss holes
+
 // ---------------------------------------------------------------------------
 // Shared measured parameters
 // ---------------------------------------------------------------------------
@@ -271,37 +277,50 @@ foot_side        = 3.0;   // material on each side of the holding screw
 foot_w           = foot_cbore_d + 2*foot_side;  // foot width along the case edge
 foot_base_t      = 5.0;   // horizontal bottom thickness = gap above the surface
 foot_back_leg    = 30.0;  // back leg length behind the case, lies on the surface
-foot_backrest_t       = 4.0;   // backrest thickness against the back-plate outer face
-foot_backrest_top     = 8.0;   // backrest extends this far above the boss center
-stand_tilt       = 30.0;  // tilt of the backrest from the vertical plane
-                          // (deg) — the case leans back on it at this angle
-foot_gap         = 1.0;   // lift of the front leg's top edge above the case bottom
-                          // (perpendicular to the case bottom; closed a 1 mm gap
-                          // measured on the test print)
+foot_backrest_t  = 4.0;   // backrest thickness against the back-plate outer face
+foot_backrest_top = 8.0;  // backrest margin above the boss center
+foot_backrest_h  = foot_backrest_top + (boss_y[1] + env_h/2);
+                         // backrest height above the case edge, edge-relative so a
+                         // flipped stand tilts the case identically (the two boss
+                         // rows sit at different distances from the edges:
+                         // 12.74 mm bottom vs 15.75 mm top)
+foot_gap         = 0.0;   // lift of the front leg's top edge above the case bottom
+                          // plane (perp. to the case bottom). 0 = the leg top touches
+                          // the case bottom exactly; >0 would penetrate the case edge
 
 module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coords
     edge_y  = -env_h/2;               // case bottom edge
     front_z = f_face_z - asm_dz;      // bezel face plane in assembled position
     case_d  = b_face_z - front_z;     // case depth at the bottom edge
     mid_z   = b_face_z - case_d/2;    // bottom runs under the case to half its depth
-    backrest_top = fy + foot_backrest_top;
+    backrest_top = edge_y + foot_backrest_h;   // edge-relative, see foot_backrest_h
     translate([fx, 0, 0]) difference() {
         union() {
-            // front leg: platform under the case's bottom. Back edge is the
-            // back leg's full front face (entirely attached), top edge is the
-            // tilted case's bottom surface, and the FRONT EDGE is parallel to
-            // the case's back (tilted stand_tilt from vertical)
+            // front leg: platform under the case's bottom, a parallelogram of
+            // constant depth foot_base_t whose side edges (back AND front) are
+            // parallel to the backrest / the case's back; top edge = the tilted
+            // case's bottom surface
             dzf  = b_face_z - mid_z;              // front leg horizontal length
             rise = dzf * tan(stand_tilt);         // top edge rise at the front
             gs   = foot_gap * sin(stand_tilt);    // gap lift along the case-back
             gc   = foot_gap * cos(stand_tilt);    // direction (perp. to case bottom)
             translate([foot_w/2, 0, 0]) rotate([0, -90, 0])
                 linear_extrude(foot_w) polygon([
-                    [b_face_z, edge_y - foot_base_t],                          // bottom-back
+                    [b_face_z + gs - foot_base_t*sin(stand_tilt),
+                     edge_y + gc - foot_base_t*cos(stand_tilt)],               // bottom-back
                     [b_face_z + gs, edge_y + gc],                              // top-back
                     [mid_z + gs,    edge_y + rise + gc],                       // top-front
-                    [mid_z - foot_base_t*sin(stand_tilt),
-                     edge_y + rise - foot_base_t*cos(stand_tilt)],             // bottom-front
+                    [mid_z + gs - foot_base_t*sin(stand_tilt),
+                     edge_y + rise + gc - foot_base_t*cos(stand_tilt)],        // bottom-front
+                ]);
+            // wedge filling the junction between the backrest face and the
+            // front leg's tilted back edge (no step at the bottom)
+            translate([foot_w/2, 0, 0]) rotate([0, -90, 0])
+                linear_extrude(foot_w) polygon([
+                    [b_face_z + gs, edge_y + gc],                              // top (backrest corner)
+                    [b_face_z + gs, edge_y + gc - foot_base_t],                // bottom of back-leg face
+                    [b_face_z + gs - foot_base_t*sin(stand_tilt),
+                     edge_y + gc - foot_base_t*cos(stand_tilt)],               // front leg bottom-back
                 ]);
             // back leg: flat on the support surface behind the case
             translate([-foot_w/2, edge_y - foot_base_t, b_face_z])
@@ -328,8 +347,14 @@ module foot(fx, fy) {   // one foot at back-plate boss (fx, fy), case design coo
             }
     }
 }
-// foot locations: the two bottom back-plate bosses
-foot_pos = [for (bx = boss_x) [bx, boss_y[1]]];
+// foot locations: the two bottom back-plate bosses (top bosses when flipped)
+foot_pos  = [for (bx = boss_x) [bx, stand_flip ? boss_y[0] : boss_y[1]]];
+foot_edge = stand_flip ? env_h/2 : -env_h/2;   // case edge the stands sit on
+// place one foot, mirrored in y when flipped so the hole stays on the boss
+module standFoot(p) {
+    if (stand_flip) scale([1, -1, 1]) foot(p[0], -p[1]);
+    else foot(p[0], p[1]);
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -650,18 +675,19 @@ if (part == "front") {
 } else if (part == "stand") {
     // single foot, print flat: base on the bed (print a pair for the case)
     translate([0, 0, env_h/2 + foot_base_t]) rotate([90, 0, 0])
-        foot(foot_pos[0][0], foot_pos[0][1]);
+        standFoot(foot_pos[0]);
 } else if (part == "assembly") {
     translate([0, 0, -asm_dz]) front();  // seat the bezel on the back plate:
                                           // clip arms align with the slots
     backPlate();
     pod();
-    // feet shown against the upright case: counter-rotate each foot by
-    // -stand_tilt about the bottom edge axis, so its backrest is
-    // parallel to the case's back and the screw axis lands on the boss
-    translate([0, -env_h/2, b_face_z]) rotate([-stand_tilt, 0, 0])
-        translate([0, env_h/2, -b_face_z]) {
-            foot(foot_pos[0][0], foot_pos[0][1]);   // preview only
-            foot(foot_pos[1][0], foot_pos[1][1]);
+    // feet shown against the upright case: counter-rotate each foot about the
+    // edge axis so its backrest is parallel to the case's back and the screw
+    // axis lands on the boss. The y-mirror in standFoot flips the lean sense,
+    // so the rotation sign flips with it.
+    translate([0, foot_edge, b_face_z]) rotate([stand_flip ? stand_tilt : -stand_tilt, 0, 0])
+        translate([0, -foot_edge, -b_face_z]) {
+            standFoot(foot_pos[0]);   // preview only
+            standFoot(foot_pos[1]);
         }
 }
