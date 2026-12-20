@@ -181,9 +181,13 @@ pi_w = 85.0; pi_h = 56.0; pi_board_t = 1.4;   // board outline + bare PCB thickn
 // (spacers anchored in the pod LID); no inserts, no other mounts.
 // Pi orientation inside the pod: component side toward the back plate/screen,
 // solder side toward the lid; Pi long axis along pod x. Per the official
-// drawing (RP-001185-MD-1): USB-C / micro-HDMI x2 / AV jack are on one LONG
-// edge (pod -y wall), Ethernet / USB3 / USB2 on the adjacent SHORT edge
-// (pod +x wall) - NOT on the opposite long edge.
+// drawing (RP-001185-MD-1), seen from the component side: USB-C / micro-HDMI
+// x2 / AV jack are on one LONG edge, Ethernet / USB3 / USB2 on the adjacent
+// SHORT edge. Since the component side faces -z, the drawing maps into the
+// assembly frame mirrored in x: in assembly coordinates the long-edge ports
+// are on the -y wall and the short-edge ports on the -x wall (pod() mirrors
+// podBody in x; podBody itself is authored in the drawing frame with the
+// ports on its -y and +x walls).
 // ---------------------------------------------------------------------------
 pod_cx = (pi_main[0] + pi_main[1]) / 2;   // centered on the back-plate Pi cutout
 pod_cy = (pi_main[2] + pi_main[3]) / 2;   // (carries the +1.5 y re-centering)
@@ -567,17 +571,21 @@ module ventSlot(slant) {
 // ---------------------------------------------------------------------------
 // REAR POD: open box over the Pi (open face toward the back plate, rim on the
 // outer face at z = b_face_z, closed lid at pod_top_z). Encloses the Pi
-// (component side at pi_comp_z) and the DSI ribbon. Port cutouts in the -y and
-// +x walls; spacer holes in the lid. Port cutouts are open at the rim (no bottom
-// bar) so the pod slides on top of the Pi.
+// (component side at pi_comp_z) and the DSI ribbon. podBody is authored in the
+// component-side drawing frame (port cutouts in its -y and +x walls); pod()
+// mirrors it in x, so in assembly coordinates the cutouts are in the -y (long
+// edge) and -x (short edge) walls. Spacer holes in the lid. Port cutouts are
+// open at the rim (no bottom bar) so the pod slides on top of the Pi.
 // ---------------------------------------------------------------------------
 module pod() {
-    // The Pi is seen from its solder side through the pod, so its mounting-hole
-    // grid is x-mirrored vs the component-side drawing: rotate the pod 180 deg
-    // about the Pi board center (pod_cx, pod_cy) - a pure rotation + translation,
-    // no reshape - so the port cutouts face the Pi's port edges and the lid
-    // screw holes land on the Pi's mounting holes.
-    translate([pod_cx, pod_cy, 0]) rotate([0, 0, 180]) translate([-pod_cx, -pod_cy, 0])
+    // The Pi's component side faces the screen (-z), so the component-side
+    // drawing (RP-001185-MD-1) is seen mirrored in x in the assembly frame:
+    // mirror the pod in x about the Pi board center (pod_cx) - a pure mirror +
+    // translation, no reshape - so the long-edge port cutouts stay on the -y
+    // wall, the short-edge cutouts land on the -x wall, and the asymmetric lid
+    // hole grid still lands on the Pi's mounting holes. (A 180 deg rotation
+    // would put the long-edge ports on the wrong, +y side.)
+    translate([pod_cx, 0, 0]) mirror([1, 0, 0]) translate([-pod_cx, 0, 0])
         podBody();
 }
 module podBody() {
