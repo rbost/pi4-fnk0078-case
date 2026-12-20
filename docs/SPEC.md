@@ -53,11 +53,13 @@ Implemented clip values (all in the `case.scad` parameter block): cantilever arm
 
 - One file, `src/case.scad`, no external libraries; OpenSCAD 2021.01 or newer (it can `import()` 3MF directly via lib3mf).
 - If the local OpenSCAD build lacks 3MF support: a 3MF is a ZIP archive; unzip it and parse `3D/3dmodel.model` (XML mesh) with a small Python script to extract per-object bounding boxes, hole centers and wall thicknesses, or open the 3MF in PrusaSlicer and export the objects as STLs for `import()`.
-- Modules `front()`, `backPlate()`, `coupon()`, plus a `debug=true` mode that shows the rebuilt parts overlaid on the imported source mesh (`%` modifier) in matching section planes, with placeholder solids for the screen and Pi.
+- Modules `front()`, `backPlate()`, `coupon()`, `pod()`. (A temporary `debug=true` overlay against the imported source mesh was used during the rebuild and has since been removed.)
 - A single shared parameter block: all measured source-model dimensions, screen/Pi dimensions, clip geometry. Never inline a number.
-- Export per part via `-D part=...`: `front`, `backplate`, `coupon`.
+- Export per part via `-D part=...`: `front`, `backplate`, `coupon`, `pod`.
 
-## 4. Agent prompt (copy-paste)
+## 4. Agent prompt (copy-paste, historical)
+
+This is the original brief, kept for reference. The `debug=true` overlay it describes was removed after verification, and the one-off mesh parsing produced the parameters now recorded in the code.
 
 ```text
 Reproduce a Printables case in self-contained parametric OpenSCAD (2021.01+,

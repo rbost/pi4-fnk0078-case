@@ -47,12 +47,16 @@ openscad -o stl/coupon.stl    --render -D 'part="coupon"'    src/case.scad
 openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
 ```
 
+For a preview render of all parts assembled (not print-ready), use
+`part="assembly"` and export to PNG, e.g.
+`openscad -o preview.png --render -D 'part="assembly"' --camera=170,-240,150,0,0,6 src/case.scad`.
+
 The main parameters live in the `USER PARAMETERS` block at the top of
 `src/case.scad` and can be tweaked from OpenSCAD's customizer (or with `-D`):
 
 | Parameter                                | Default           | Meaning                                                                                    |
 | ---------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------ |
-| `part`                                   | `"front"`         | export selector: `"front"`, `"backplate"`, `"coupon"`, `"pod"`                             |
+| `part`                                   | `"front"`         | export selector: `"front"`, `"backplate"`, `"coupon"`, `"pod"`, `"assembly"` (preview only) |
 | `env_r`                                  | `12.70`           | outer corner radius of the case (`0` = square corners)                                     |
 | `edge_cham`                              | `0.6`             | bezel face-edge 45° chamfer                                                                |
 | `top_cham`                               | `0.6`             | bezel skirt-rim 45° chamfer                                                                |
@@ -67,7 +71,8 @@ The main parameters live in the `USER PARAMETERS` block at the top of
 
 Open the `src/case.scad` file with your OpenSCAD (preferably a nightly build) 
 application and open the customizer panel. For the `part` parameter, enter `front`,
-`backplate` or `pod` to pick the part to export.
+`backplate`, `coupon` or `pod` to pick the part to export (`assembly` gives an
+assembled preview render).
 
 ## Print settings
 

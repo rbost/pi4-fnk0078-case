@@ -27,6 +27,7 @@ wall_t = 1.60;   // skirt/wall thickness — outer 94.24 minus inner 92.64 half-
 // USER PARAMETERS — the ones meant to be tweaked from the OpenSCAD interface
 // ---------------------------------------------------------------------------
 part = "front";      // export selector: "front" | "backplate" | "coupon" | "pod"
+                     // "assembly" = preview of all parts in assembled position (not print-ready)
 
 env_r = 12.70;       // outer corner radius of the case (0 = square corners)
 in_r  = env_r - wall_t;  // inner (skirt) corner radius, follows env_r
@@ -67,9 +68,9 @@ aper_cham = 1.2;    // 45 deg face lead-in — opening 160.4 x 92.99 at z = f_fa
                     // (screen aperture edge, interior feature — kept)
 
 // ---- Back plate, design z = source local z (rim -5.262, outer face +5.262) -
-b_rim_z   = -5.262;  // open rim — mesh z-min
 b_wall_z  = -3.738;  // wall base — z-slices below this show only the 4 rim tabs
-b_taper_z =  0.26;   // wall starts tapering 45 deg (both faces) — z-profile
+                     // (source rim at z=-5.262 and 45 deg taper from z=0.26 are
+                     // measurement provenance only; the wall is one vertical section)
 b_plate_z =  3.674;  // pocket floor / plate underside — ring closes to solid plate
 b_face_z  =  5.262;  // outer face — mesh z-max; plate 1.588 thick
 // plate outer: source tapered 45 deg from 181.66 x 114.16 (at b_plate_z) down to
@@ -89,7 +90,8 @@ pi_lobe_r = 0.762;                             // lobe corner radius (arc fit)
 // ---- Back plate: rib right of the cutout lobe (x=49 vertical section) ---
 rib_z0  = 1.25;                                 // rib bottom
 rib_b   = [47.18, 51.16, -19.49, -1.01];       // footprint at rib bottom (loop scan, +1.5 y)
-rib_m   = [46.807, 51.263, -19.489, -1.011];   // at z = 2.5
+rib_m   = [46.807, 51.263, -19.489, -1.011];   // rib mid section, at z = rib_m_z
+rib_m_z = 2.5;                                  // z of the mid rib section (loop scan)
 rib_t   = [46.50, 52.04, -20.27, -0.23];       // at rib top z = b_plate_z
 
 // ---- Back plate: 4 screen-standoff bosses (circle loops, z = 0.5..3.67) ---
@@ -145,10 +147,12 @@ arm_z0  = slot_z0 + asm_dz;        // arm bottom (bezel local z = 6.175)
 arm_z1  = slot_z1 + asm_dz;       // arm top (bezel local z = 10.948)
 arm_fix = 0.45;                   // attachment length at arm top (side reliefs below)
 arm_gap = 0.8;                    // width of the side reliefs
+relief_over = 0.2;                // overshoot of the side reliefs past the fin faces
 hook_eng   = 0.9;                 // hook engagement (spec 0.8-1.0): hook top face
                                   // vs slot bottom edge = arm_z0 + hook_eng - slot bottom
 hook_depth = 1.1;                // hook reaches past the tongue inner face
 hook_cham  = 0.45;                // 45 deg lead-in on the hook tip
+hook_inset = 0.3;                 // hook wedge inset from each end of the arm
 pry_w = 6.0; pry_h = 11.0; pry_d = 1.1; pry_cham_angle = 10;  // pry notch at one
                            // skirt corner: blind recess on the INNER face of the wall
                            // (radial depth pry_d, NOT through — leaves 0.5 mm skin to the
@@ -157,6 +161,7 @@ pry_w = 6.0; pry_h = 11.0; pry_d = 1.1; pry_cham_angle = 10;  // pry notch at on
                            // degrees FROM VERTICAL (run pry_cham) instead of straight.
                            // Tool purchase to lever the skirt and release the clip hooks
 pry_cham = pry_d / tan(pry_cham_angle);   // z-run of the chamfer
+pry_skin = 0.5;            // wall skin left between the pry recess and the outer face
 
 // ---- Pi 4B hardware dimensions (RP-008341-DS-1 / RP-001185-MD-1) ------------
 pi_w = 85.0; pi_h = 56.0; pi_board_t = 1.4;   // board outline + bare PCB thickness (RP-001185-MD-1)
@@ -308,10 +313,10 @@ module front() {
                     polygon([  // (radial, z): full depth at top edge, straight for
                                // pry_h - pry_cham, then chamfer (pry_cham_angle from vertical)
                                // down to the inner face at the notch bottom
-                        [in_r - 0.5, skirt_top_z + 1],
+                        [in_r - pry_skin, skirt_top_z + 1],
                         [in_r + pry_d, skirt_top_z + 1],
                         [in_r + pry_d, skirt_top_z - pry_h + pry_cham],
-                        [in_r - 0.5, skirt_top_z - pry_h],
+                        [in_r - pry_skin, skirt_top_z - pry_h],
                     ]);
     }
 }
@@ -330,7 +335,7 @@ module clipArm() {
     union() {
         translate([-arm_w/2, -arm_t, arm_z0]) cube([arm_w, arm_t, arm_z1 - arm_z0]);  // fin
         // hook wedge at the bottom: profile in (radial, z), extruded along the edge
-        translate([-arm_w/2 + 0.3, 0, 0]) rotate([0, 90, 0]) linear_extrude(arm_w - 0.6)
+        translate([-arm_w/2 + hook_inset, 0, 0]) rotate([0, 90, 0]) linear_extrude(arm_w - 2*hook_inset)
             polygon([  // 2D (px, py) -> final (x=extrusion, y=py, z=-px)
                 [-arm_z0, 0],
                 [-(arm_z0 + hook_cham), -(arm_t + hook_depth)],
@@ -341,8 +346,8 @@ module clipArm() {
 }
 module clipArmGaps() {  // reliefs beside the fin, from arm_z0 to arm_z1 - arm_fix
     for (sx = [-1, 1])
-        translate([sx > 0 ? arm_w/2 : -arm_w/2 - arm_gap, -arm_t - 0.2, arm_z0])
-            cube([arm_gap, wall_t + arm_t + 0.4, arm_z1 - arm_fix - arm_z0]);
+        translate([sx > 0 ? arm_w/2 : -arm_w/2 - arm_gap, -arm_t - relief_over, arm_z0])
+            cube([arm_gap, wall_t + arm_t + 2*relief_over, arm_z1 - arm_fix - arm_z0]);
 }
 
 // ---------------------------------------------------------------------------
@@ -371,7 +376,7 @@ module backSolid() {
         hull() {
             translate([rib_b[0], rib_b[2], rib_z0])
                 cube([rib_b[1]-rib_b[0], rib_b[3]-rib_b[2], 0.01]);
-            translate([rib_m[0], rib_m[2], 2.5])
+            translate([rib_m[0], rib_m[2], rib_m_z])
                 cube([rib_m[1]-rib_m[0], rib_m[3]-rib_m[2], 0.01]);
             translate([rib_t[0], rib_t[2], b_plate_z - 0.01])
                 cube([rib_t[1]-rib_t[0], rib_t[3]-rib_t[2], 0.01]);
@@ -556,4 +561,6 @@ if (part == "front") {
     coupon();
 } else if (part == "pod") {
     translate([0, 0, pod_top_z]) mirror([0, 0, 1]) pod();  // back (lid) down on the bed, rim up
+} else if (part == "assembly") {
+    front(); backPlate(); pod();   // assembled design coordinates — preview/render only
 }
