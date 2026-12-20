@@ -575,5 +575,5 @@ if (part == "front") {
                                           // clip arms align with the slots and the
                                           // skirt top lands on the plate underside
     backPlate();
-//    pod();   // assembled coordinates — preview/render only
+    pod();   // assembled coordinates — preview/render only
 }
