@@ -50,6 +50,10 @@ openscad -o stl/pod.stl       --render -D 'part="pod"'       src/case.scad
 openscad -o stl/stand.stl     --render -D 'part="stand"'     src/case.scad   # print twice
 ```
 
+`part="print"` lays out all parts on the bed in their print orientation
+(front bezel-down, back plate back-down, pod lid-down, two feet flat), ready
+to slice as one plate.
+
 For a preview render of all parts assembled (not print-ready), use
 `part="assembly"` and export to PNG, e.g.
 `openscad -o preview.png --render -D 'part="assembly"' --camera=170,-240,150,0,0,6 src/case.scad`.

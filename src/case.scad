@@ -28,6 +28,7 @@ wall_t = 1.60;   // skirt/wall thickness - outer 94.24 minus inner 92.64 half-wi
 // ---------------------------------------------------------------------------
 part = "front";      // export selector: "front" | "backplate" | "coupon" | "pod"
                      // "stand" = single foot (print one to test the fit)
+                     // "print" = all parts laid out on the bed, ready to print
                      // "assembly" = preview of all parts in assembled position (not print-ready)
 
 env_r = 12.70;       // outer corner radius of the case (0 = square corners)
@@ -688,6 +689,35 @@ if (part == "front") {
     // single foot, print flat: base on the bed (print a pair for the case)
     translate([0, 0, env_h/2 + foot_base_t]) rotate([90, 0, 0])
         standFoot(foot_pos[0]);
+} else if (part == "print") {
+    // print layout: every part in its print orientation, resting on the bed,
+    // arranged in two rows (backplate + front, then pod + the two feet)
+    print_gap    = 10.0;   // gap between parts on the bed
+    // foot design bbox: x = fx +/- foot_w/2, y and z ranges below (z min
+    // measured on the exported stand STL)
+    foot_y_min   = -env_h/2 - foot_base_t;                       // back leg edge
+    foot_y_max   = -env_h/2 + foot_backrest_h*cos(stand_tilt);   // backrest top
+    foot_z_min   = -7.413;   // lowest design-z point (front leg bottom edge)
+    foot_z_max   = b_face_z + foot_backrest_t + foot_back_leg;   // back leg top
+    foot_print_d = foot_z_max - foot_z_min;   // foot length on the bed
+    foot_side_w  = foot_y_max - foot_y_min;   // foot height when on its side
+    row1_w = tongue_w + print_gap + env_w;       // front + backplate row
+    row1_h = max(tongue_h, env_h);
+    row2_w = pod_w + 2*print_gap + 2*foot_side_w;  // pod + two feet on their side
+    row2_h = max(pod_d, foot_print_d);
+    row1_y =  row1_h/2 + print_gap + row2_h/2;
+    row2_y = -row2_h/2;
+    translate([ row1_w/2 - tongue_w/2, row1_y, b_face_z]) mirror([0, 0, 1])
+        backPlate();                  // back (outer face) down on the bed
+    translate([-row1_w/2 + env_w/2,   row1_y, -f_face_z]) front();       // bezel down
+    translate([-row2_w/2 + pod_w/2 - (pod_cx + pod_off_x), row2_y - pod_cy, pod_top_z])
+        mirror([0, 0, 1]) pod();              // pod back (lid) down, rim up
+    for (i = [0, 1])                          // two feet lying on their side:
+        translate([-row2_w/2 + pod_w + print_gap + foot_side_w
+                   + i*(foot_side_w + print_gap) - (foot_y_min + foot_y_max)/2,
+                   row2_y + (foot_z_min + foot_z_max)/2,
+                   foot_pos[i][0] + foot_w/2])   // boss x offset -> z base at 0
+            rotate([0, 90, 0]) rotate([90, 0, 0]) standFoot(foot_pos[i]);
 } else if (part == "assembly") {
     translate([0, 0, -asm_dz]) front();  // seat the bezel on the back plate:
                                           // clip arms align with the slots

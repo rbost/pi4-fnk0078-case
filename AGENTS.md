@@ -20,7 +20,7 @@ Parametric OpenSCAD reproduction of a Printables case (model 768496) for a Raspb
 
 - Get the mesh: download the 3MF from the URL in the spec; `import()` it directly (lib3mf build), or unzip it and parse `3D/3dmodel.model` with a small Python script, or export objects as STLs via PrusaSlicer.
 - Measure first, build second: identify the objects, record envelope, walls, pockets, cutouts, bosses and hole positions as parameters before writing any constructive geometry.
-- Rebuild: modules `front()`, `backPlate()`, `coupon()`, `pod()`, `foot()`; export one part at a time via `-D part=front|backplate|coupon|pod|stand`, e.g. `openscad -o stl/front.stl -D part="front" --render src/case.scad`.
+- Rebuild: modules `front()`, `backPlate()`, `coupon()`, `pod()`, `foot()`; export one part at a time via `-D part=front|backplate|coupon|pod|stand` (`print` lays out all parts on the bed), e.g. `openscad -o stl/front.stl -D part="front" --render src/case.scad`.
 - Modify only the joint: clips per spec §2 (arm 1.0–1.2 mm, hook 0.8–1.0 mm, chamfered lead-ins, 0.15–0.2 mm clearance, one pry notch, arms printed vertical); remove the old fastener features completely, no stray holes or thin walls.
 
 ## Verification before declaring done
