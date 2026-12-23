@@ -188,9 +188,12 @@ screws into the kit standoffs) is superseded by the design below.
   Z = 6.0 + clearance), 18 mm on the short edge (USB stacks Z = 16.0 + clearance).
   `port_fill_webs` toggles the webs between port slots. No GPIO cutout.
 - Venting option `pod_vent` (Malolo's screw-less Pi 4 case config, Printables
-  4074): 40 mm fan hole centered in the lid (Ø38 opening + 4 x Ø4 holes on the
-  32 mm grid) plus 45° slanted slot rows on the port-free walls (-x and +y) and
-  one centered row above the ports on the -y wall; the +x port wall stays plain.
+  4074), three choices: `"none"`; `"slots"` — 45° slanted slot rows on the
+  port-free walls (-x and +y), one centered row above the ports on the -y
+  wall (the +x port wall stays plain), plus a slanted slot grid across the lid
+  (the pod's back); `"fan"` — the same side slots plus a 40 mm fan hole
+  centered in the lid (Ø38 opening + 4 x Ø4 holes on the 32 mm grid) instead
+  of the lid slot grid.
 
 ## 9. Stand feet (implemented in `foot()`)
 

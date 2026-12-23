@@ -44,10 +44,11 @@ spacer_h = 20.0;     // M2.5 hex spacer LENGTH between the Pi board's lid-side
                      // face and the pod lid boss pads - choose from
                      // 6 / 8 / 10 / 12 / 15 / 20 mm; 20 mm fills the space
 
-pod_vent   = false;  // pod venting: 40 mm fan hole in the lid + slanted slots
-fan_open_d = 38.0;   //   fan blade opening
-fan_hole_d = 4.0;    //   fan corner screw holes
-fan_grid   = 32.0;   //   fan corner hole grid
+pod_vent   = "none"; // pod venting: "none" | "slots" | "fan"
+                     //   "slots": 45 deg slanted slots on the port-free walls
+                     //            + a slot grid in the lid (pod back)
+                     //   "fan":   the side slots + 40 mm fan hole with corner
+                     //            screw holes in the lid (no lid slot grid)
 
 port_fill_webs = true;  // keep the wall webs between the pod's port cutouts
                         // (false: one continuous slot per port wall)
@@ -57,6 +58,10 @@ stand_tilt = 30.0;   // stand tilt from the vertical plane (deg) - the case
 stand_flip = false;  // true: stands on the OPPOSITE edge (screen upside down) -
                      // feet on the +y bosses, mirrored so the screw holes
                      // still land on the back-plate boss holes
+
+fan_open_d = 38.0;   // fan blade opening (pod_vent = "fan")
+fan_hole_d = 4.0;    // fan corner screw holes (pod_vent = "fan")
+fan_grid   = 32.0;   // fan corner hole grid (pod_vent = "fan")
 
 // ---------------------------------------------------------------------------
 // Shared measured parameters
@@ -250,10 +255,15 @@ port_z0 = b_face_z;   // cutouts are OPEN AT THE RIM (no bottom bar): the pod
 // short-edge USB stacks Z=16.0 / Ethernet Z=13.5 -> keep those slots tall
 port_h_long  = 6.0 + 2.0;    // max long-edge port height + clearance
 port_h_short = 16.0 + 2.0;   // max short-edge port height + clearance
-// Venting option - Malolo's screw-less Pi 4 case config (Printables 4074):
-// plain top with a 40 mm fan hole; slanted (45 deg) slots on the sides WITHOUT
-// ports (the -x wall and the +y / GPIO-side wall); port walls stay plain.
-// pod_vent / fan_open_d / fan_hole_d / fan_grid are USER PARAMETERS (top of file)
+// Venting options (Malolo's screw-less Pi 4 case config, Printables 4074),
+// selected by the pod_vent USER PARAMETER (top of file):
+// - "slots": slanted (45 deg) slots on the sides WITHOUT ports (the -x wall
+//   and the +y / GPIO-side wall, plus one row above the ports on the -y
+//   wall) + a slanted slot grid across the lid (the pod's back)
+// - "fan": the same side slots, plus a 40 mm fan hole with corner screw holes
+//   in the lid instead of the lid slot grid
+// - "none": no venting
+// fan_open_d / fan_hole_d / fan_grid are USER PARAMETERS (top of file)
 vent_slot_w = 2.0;       // vent slots: width
 vent_slot_l = 12.0;      // vent slots: length
 vent_slant  = 45.0;      // vent slots: slant angle in the wall plane
@@ -265,6 +275,10 @@ vent_long_cols = 9;      // slot columns on the long (-y) wall, centered on it
 vent_long_row = 8.0;     // z offset of the single slot row on the long (-y) wall
                          // above the port cutouts; 8.0 puts it at the same height
                          // as the TOP slot row on the -x/+y side walls
+vent_keep_clear = 0.5;    // clearance between lid slots and the screw-hole bosses
+lid_keepout  = pod_boss_d/2 + sqrt(pow(vent_slot_l/2, 2) + pow(vent_slot_w/2, 2))
+             + vent_keep_clear;   // keep-out radius around each lid screw hole:
+                                 // boss pad radius + slot half-diagonal + clearance
 
 // ---------------------------------------------------------------------------
 // FEET / STAND (additional part, not in the source model): feet on the two
@@ -614,14 +628,31 @@ module podBody() {
                 translate([0, 0, pod_lid_t + pod_boss_h + 1 - pod_cbore_depth])
                     cylinder(d = boss_cbore_d, h = pod_cbore_depth + 1);
             }
-        // venting (Malolo config): 40 mm fan hole in the lid; 45 deg slanted
-        // slots on the port-free walls (-x wall and +y / GPIO-side wall)
-        if (pod_vent) {
-            translate([pod_cx + pod_off_x, pod_cy, pod_top_z - pod_lid_t - 1]) {
-                cylinder(d = fan_open_d, h = pod_lid_t + 2);
-                for (sx = [-1, 1], sy = [-1, 1])
-                    translate([sx*fan_grid/2, sy*fan_grid/2, 0])
-                        cylinder(d = fan_hole_d, h = pod_lid_t + 2);
+        // venting (see the venting options comment above): side slots for both
+        // "slots" and "fan"; the lid gets a slot grid ("slots") or the 40 mm
+        // fan hole with its corner screw holes ("fan")
+        if (pod_vent != "none") {
+            if (pod_vent == "fan") {
+                translate([pod_cx + pod_off_x, pod_cy, pod_top_z - pod_lid_t - 1]) {
+                    cylinder(d = fan_open_d, h = pod_lid_t + 2);
+                    for (sx = [-1, 1], sy = [-1, 1])
+                        translate([sx*fan_grid/2, sy*fan_grid/2, 0])
+                            cylinder(d = fan_hole_d, h = pod_lid_t + 2);
+                }
+            } else {  // "slots": slanted slot grid across the lid (pod back),
+                      // skipping the slots that would touch a screw hole / boss
+                for (i = [-floor((pod_w/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch :
+                          vent_slot_pitch :
+                          floor((pod_w/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch],
+                     j = [-floor((pod_d/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch :
+                          vent_slot_pitch :
+                          floor((pod_d/2 - pod_wall)/vent_slot_pitch)*vent_slot_pitch])
+                    if (min([for (hx = [hole_edge_x, hole_edge_x + hole_grid_x],
+                               hy = [hole_edge_y, hole_edge_y + hole_grid_y])
+                             norm([pod_cx + pod_off_x + i - pi_x0 - hx,
+                                   pod_cy + j - pi_y0 - hy])]) > lid_keepout)
+                        translate([pod_cx + pod_off_x + i, pod_cy + j, pod_top_z + 1])
+                            rotate([0, 90, 0]) ventSlot(vent_slant);
             }
             // -x wall: vent_short_cols centered columns, slanted in the (y, z) plane
             for (c = [0 : vent_short_cols - 1],

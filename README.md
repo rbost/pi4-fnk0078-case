@@ -70,10 +70,10 @@ The main parameters live in the `USER PARAMETERS` block at the top of
 | `b_face_cham`                            | `0.0`             | back-plate back-face edge chamfer (`0` = sharp 90°)                                        |
 | `pod_r`                                  | `3.0`             | pod corner radius (`0` = square)                                                           |
 | `spacer_h`                               | `20.0`            | M2.5 hex spacer length Pi↔pod lid (6/8/10/12/15/20 mm; 20 fills the space)                 |
-| `pod_vent`                               | `false`           | pod venting: 40 mm fan hole in the lid + 45° slanted side slots                            |
-| `fan_open_d` / `fan_hole_d` / `fan_grid` | `38` / `4` / `32` | fan blade opening, corner screw holes, hole grid (only with `pod_vent`)                    |
+| `pod_vent`                               | `"none"`          | pod venting: `"none"`, `"slots"` (45° side slots + lid slot grid), `"fan"` (side slots + 40 mm fan hole in the lid) |
 | `port_fill_webs`                         | `true`            | keep the webs between the pod's port cutouts (`false` = one continuous slot per port wall) |
 | `stand_tilt` / `stand_flip`              | `30` / `false`    | stand lean angle; `stand_flip=true` puts the stands on the opposite edge (screen upside down) |
+| `fan_open_d` / `fan_hole_d` / `fan_grid` | `38` / `4` / `32` | fan blade opening, corner screw holes, hole grid (only with `pod_vent="fan"`)             |
 
 ### Using the GUI
 
